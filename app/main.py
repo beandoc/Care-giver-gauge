@@ -748,11 +748,17 @@ def get_patient_trajectory(id: str, db: Session = Depends(get_db)):
                 "infrastructure_tier": care_setup.infrastructure_tier
             }
             
+        cfs_score = ass.patient.cfs if (ass.patient and ass.patient.cfs is not None) else 3
+        phq2_res = db.query(InstrumentResult).filter_by(assessment_id=ass.id, instrument_code="PHQ2").first()
+        phq2_score = float(phq2_res.raw_score) if phq2_res else None
+
         from app.core.clinical.engine import CTTEngine
         engine = CTTEngine()
         computation = engine.score(raw_results, cfs_score=cfs_score, phq2_score=phq2_score, care_setup=care_setup_dict)
 
-        
+        overall_demand = sum(d["demand"] for d in computation["domains"]) / len(computation["domains"])
+        overall_capacity = sum(d["capacity"] for d in computation["domains"]) / len(computation["domains"])
+
         for dom in computation["domains"]:
             if dom["key"] not in domain_gaps_map:
                 domain_gaps_map[dom["key"]] = dom["gap"]
@@ -764,6 +770,8 @@ def get_patient_trajectory(id: str, db: Session = Depends(get_db)):
             "trigger_reason": ass.trigger_reason,
             "battery_tier": "full",
             "overall_gap_index": float(gap_res.overall_gap_index),
+            "overall_demand": round(overall_demand, 1),
+            "overall_capacity": round(overall_capacity, 1),
             "zone": gap_res.zone,
             "red_domains": gap_res.red_domains,
             "domain_gaps": domain_gaps_map,
@@ -790,6 +798,30 @@ def get_patient_trajectory(id: str, db: Session = Depends(get_db)):
         trajectory.append(entry)
         
     return trajectory
+
+
+@app.get("/patients/{id}/burnout-forecast")
+def get_burnout_forecast(id: str, db: Session = Depends(get_db)):
+    # 1. Fetch patient trajectory
+    trajectory_data = get_patient_trajectory(id, db)
+    
+    # 2. Extract trajectory points
+    points = []
+    for entry in trajectory_data:
+        points.append({
+            "date": entry["assessment_date"],
+            "score": entry["overall_gap_index"]
+        })
+        
+    # 3. Get primary caregiver capacity from the latest assessment, default to 50.0
+    caregiver_capacity = 50.0
+    if trajectory_data:
+        caregiver_capacity = trajectory_data[-1].get("overall_capacity", 50.0)
+        
+    # 4. Predict risk using Cox model
+    from app.core.clinical.forecasting import predict_breakdown_risk
+    forecast = predict_breakdown_risk(points, caregiver_capacity=caregiver_capacity)
+    return forecast
 
 
 @app.get("/config/weights")
@@ -1125,3 +1157,15 @@ def get_patient_age_group(id: str, db: Session = Depends(get_db)):
         "disability_type": patient.disability_type
     }
 
+class SymptomQueryRequest(BaseModel):
+    query: str
+
+class SymptomQueryResponse(BaseModel):
+    triage_advice: str
+    confidence: str
+
+@app.post("/symptom-checker", response_model=SymptomQueryResponse)
+def check_symptoms(payload: SymptomQueryRequest):
+    from app.services.symptom_checker import query_symptom
+    result = query_symptom(payload.query)
+    return result

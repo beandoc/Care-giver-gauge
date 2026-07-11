@@ -147,6 +147,35 @@ INSTRUMENTS = {
         "domains": {"safety": 0.4, "resource": 0.6},
         "tier": "short",
         "normalization_method": "linear"
+    },
+    "CSI": {
+        "name": "Caregiver Strain Index",
+        "side": "supply",
+        "native_range": (0, 13),
+        "direction": "direct",
+        "domains": {"physical": 0.3, "resource": 0.7},
+        "tier": "short",
+        "normalization_method": "linear"
+    },
+    "PHQ4": {
+        "name": "Patient Health Questionnaire (PHQ-4)",
+        "side": "supply",
+        "native_range": (0, 12),
+        "direction": "direct",
+        "domains": {},
+        "tier": "short",
+        "global_modifier": True,
+        "normalization_method": "piecewise_anchored",
+        "anchors": [(0, 0), (3, 30), (6, 60), (12, 100)]
+    },
+    "IDS": {
+        "name": "Identity Discrepancy Scale",
+        "side": "supply",
+        "native_range": (0, 100),
+        "direction": "direct",
+        "domains": {"psychosocial": 0.8, "cognitive_behavioral": 0.2},
+        "tier": "full",
+        "normalization_method": "linear"
     }
 }
 

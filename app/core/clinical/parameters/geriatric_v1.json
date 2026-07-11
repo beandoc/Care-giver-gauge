@@ -10,68 +10,116 @@
         "adl_feeding_demand": {
           "side": "demand",
           "difficulty": -1.5,
-          "thresholds": [0.0, -0.5, 0.5],
+          "thresholds": [
+            0.0,
+            -0.5,
+            0.5
+          ],
           "anchor_pair_id": "adl_feeding"
         },
         "adl_feeding_capacity": {
           "side": "capacity",
           "difficulty": -1.5,
-          "thresholds": [0.0, -0.5, 0.5],
+          "thresholds": [
+            0.0,
+            -0.5,
+            0.5
+          ],
           "anchor_pair_id": "adl_feeding"
         },
         "adl_dressing_demand": {
           "side": "demand",
           "difficulty": -0.8,
-          "thresholds": [0.0, -0.2, 0.2]
+          "thresholds": [
+            0.0,
+            -0.2,
+            0.2
+          ]
         },
         "adl_dressing_capacity": {
           "side": "capacity",
           "difficulty": -0.8,
-          "thresholds": [0.0, -0.2, 0.2]
+          "thresholds": [
+            0.0,
+            -0.2,
+            0.2
+          ]
         },
         "adl_bathing_demand": {
           "side": "demand",
           "difficulty": 0.0,
-          "thresholds": [0.0, -0.1, 0.1],
+          "thresholds": [
+            0.0,
+            -0.1,
+            0.1
+          ],
           "anchor_pair_id": "adl_bathing"
         },
         "adl_bathing_capacity": {
           "side": "capacity",
           "difficulty": 0.0,
-          "thresholds": [0.0, -0.1, 0.1],
+          "thresholds": [
+            0.0,
+            -0.1,
+            0.1
+          ],
           "anchor_pair_id": "adl_bathing"
         },
         "adl_toileting_demand": {
           "side": "demand",
           "difficulty": 0.5,
-          "thresholds": [0.0, 0.0, 0.5]
+          "thresholds": [
+            0.0,
+            0.0,
+            0.5
+          ]
         },
         "adl_toileting_capacity": {
           "side": "capacity",
           "difficulty": 0.5,
-          "thresholds": [0.0, 0.0, 0.5]
+          "thresholds": [
+            0.0,
+            0.0,
+            0.5
+          ]
         },
         "adl_transfer_demand": {
           "side": "demand",
           "difficulty": 1.2,
-          "thresholds": [0.0, 0.2, 0.8],
+          "thresholds": [
+            0.0,
+            0.2,
+            0.8
+          ],
           "anchor_pair_id": "adl_transfer"
         },
         "adl_transfer_capacity": {
           "side": "capacity",
           "difficulty": 1.2,
-          "thresholds": [0.0, 0.2, 0.8],
+          "thresholds": [
+            0.0,
+            0.2,
+            0.8
+          ],
           "anchor_pair_id": "adl_transfer"
         },
         "adl_mobilize_demand": {
           "side": "demand",
           "difficulty": 1.8,
-          "thresholds": [0.0, 0.5, 1.0]
+          "thresholds": [
+            0.0,
+            0.5,
+            1.0
+          ]
         },
         "adl_mobilize_capacity": {
           "side": "capacity",
           "difficulty": 1.8,
-          "thresholds": [0.0, 0.5, 1.0]
+          "thresholds": [
+            0.0,
+            0.5,
+            1.0
+          ]
         }
       }
     },
@@ -81,95 +129,668 @@
         "med_oral_demand": {
           "side": "demand",
           "difficulty": -2.0,
-          "thresholds": [0.0, 0.0]
+          "thresholds": [
+            0.0,
+            0.0
+          ]
         },
         "med_oral_capacity": {
           "side": "capacity",
           "difficulty": -2.0,
-          "thresholds": [0.0, 0.0]
+          "thresholds": [
+            0.0,
+            0.0
+          ]
         },
         "med_vitals_demand": {
           "side": "demand",
           "difficulty": -1.0,
-          "thresholds": [0.0, -0.2, 0.2],
+          "thresholds": [
+            0.0,
+            -0.2,
+            0.2
+          ],
           "anchor_pair_id": "med_vitals"
         },
         "med_vitals_capacity": {
           "side": "capacity",
           "difficulty": -1.0,
-          "thresholds": [0.0, -0.2, 0.2],
+          "thresholds": [
+            0.0,
+            -0.2,
+            0.2
+          ],
           "anchor_pair_id": "med_vitals"
         },
         "med_wound_demand": {
           "side": "demand",
           "difficulty": 0.2,
-          "thresholds": [0.0, 0.0, 0.5]
+          "thresholds": [
+            0.0,
+            0.0,
+            0.5
+          ]
         },
         "med_wound_capacity": {
           "side": "capacity",
           "difficulty": 0.2,
-          "thresholds": [0.0, 0.0, 0.5]
+          "thresholds": [
+            0.0,
+            0.0,
+            0.5
+          ]
         },
         "med_injection_demand": {
           "side": "demand",
           "difficulty": 0.8,
-          "thresholds": [0.0, 0.1, 0.4],
+          "thresholds": [
+            0.0,
+            0.1,
+            0.4
+          ],
           "anchor_pair_id": "med_injection"
         },
         "med_injection_capacity": {
           "side": "capacity",
           "difficulty": 0.8,
-          "thresholds": [0.0, 0.1, 0.4],
+          "thresholds": [
+            0.0,
+            0.1,
+            0.4
+          ],
           "anchor_pair_id": "med_injection"
         },
         "med_pd_sterile_demand": {
           "side": "demand",
           "difficulty": 2.2,
-          "thresholds": [0.0, 0.5, 1.0],
+          "thresholds": [
+            0.0,
+            0.5,
+            1.0
+          ],
           "anchor_pair_id": "med_pd"
         },
         "med_pd_sterile_capacity": {
           "side": "capacity",
           "difficulty": 2.2,
-          "thresholds": [0.0, 0.5, 1.0],
+          "thresholds": [
+            0.0,
+            0.5,
+            1.0
+          ],
           "anchor_pair_id": "med_pd"
         }
       }
     },
     "safety": {
-      "weight": 0.25,
+      "weight": 0.2,
       "items": {
         "safe_hazard_demand": {
           "side": "demand",
           "difficulty": -1.2,
-          "thresholds": [0.0, 0.0]
+          "thresholds": [
+            0.0,
+            0.0
+          ]
         },
         "safe_hazard_capacity": {
           "side": "capacity",
           "difficulty": -1.2,
-          "thresholds": [0.0, 0.0]
+          "thresholds": [
+            0.0,
+            0.0
+          ]
         },
         "safe_supervision_demand": {
           "side": "demand",
           "difficulty": 0.4,
-          "thresholds": [0.0, -0.3, 0.3],
+          "thresholds": [
+            0.0,
+            -0.3,
+            0.3
+          ],
           "anchor_pair_id": "safe_supervision"
         },
         "safe_supervision_capacity": {
           "side": "capacity",
           "difficulty": 0.4,
-          "thresholds": [0.0, -0.3, 0.3],
+          "thresholds": [
+            0.0,
+            -0.3,
+            0.3
+          ],
           "anchor_pair_id": "safe_supervision"
         },
         "safe_emergency_demand": {
           "side": "demand",
           "difficulty": 1.5,
-          "thresholds": [0.0, 0.0, 0.6]
+          "thresholds": [
+            0.0,
+            0.0,
+            0.6
+          ]
         },
         "safe_emergency_capacity": {
           "side": "capacity",
           "difficulty": 1.5,
-          "thresholds": [0.0, 0.0, 0.6]
+          "thresholds": [
+            0.0,
+            0.0,
+            0.6
+          ]
+        }
+      }
+    },
+    "psychosocial": {
+      "weight": 0.35,
+      "items": {
+        "zbi_item_1_capacity": {
+          "side": "capacity",
+          "difficulty": -0.4,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": "zbi_1"
+        },
+        "zbi_item_2_capacity": {
+          "side": "capacity",
+          "difficulty": -0.3,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": "zbi_2"
+        },
+        "zbi_item_3_capacity": {
+          "side": "capacity",
+          "difficulty": -0.2,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": "zbi_3"
+        },
+        "zbi_item_4_capacity": {
+          "side": "capacity",
+          "difficulty": -0.1,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_5_capacity": {
+          "side": "capacity",
+          "difficulty": 0.0,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_6_capacity": {
+          "side": "capacity",
+          "difficulty": 0.1,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_7_capacity": {
+          "side": "capacity",
+          "difficulty": 0.2,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_8_capacity": {
+          "side": "capacity",
+          "difficulty": 0.3,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_9_capacity": {
+          "side": "capacity",
+          "difficulty": 0.4,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_10_capacity": {
+          "side": "capacity",
+          "difficulty": 0.5,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_11_capacity": {
+          "side": "capacity",
+          "difficulty": 0.6,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "zbi_item_12_capacity": {
+          "side": "capacity",
+          "difficulty": 0.7,
+          "thresholds": [
+            -1.0,
+            -0.2,
+            0.5,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_1_capacity": {
+          "side": "capacity",
+          "difficulty": -0.65,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_2_capacity": {
+          "side": "capacity",
+          "difficulty": -0.5,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_3_capacity": {
+          "side": "capacity",
+          "difficulty": -0.35,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_4_capacity": {
+          "side": "capacity",
+          "difficulty": -0.2,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_5_capacity": {
+          "side": "capacity",
+          "difficulty": -0.05,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_6_capacity": {
+          "side": "capacity",
+          "difficulty": 0.1,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_7_capacity": {
+          "side": "capacity",
+          "difficulty": 0.25,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_8_capacity": {
+          "side": "capacity",
+          "difficulty": 0.4,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_9_capacity": {
+          "side": "capacity",
+          "difficulty": 0.55,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_10_capacity": {
+          "side": "capacity",
+          "difficulty": 0.7,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_11_capacity": {
+          "side": "capacity",
+          "difficulty": 0.85,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_12_capacity": {
+          "side": "capacity",
+          "difficulty": 1.0,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "mcsi_item_13_capacity": {
+          "side": "capacity",
+          "difficulty": 1.15,
+          "thresholds": [
+            -0.5,
+            0.5
+          ],
+          "anchor_pair_id": null
+        },
+        "phq4_item_1_capacity": {
+          "side": "capacity",
+          "difficulty": 0.7,
+          "thresholds": [
+            -0.8,
+            0.0,
+            0.8
+          ],
+          "anchor_pair_id": "phq4_1"
+        },
+        "phq4_item_2_capacity": {
+          "side": "capacity",
+          "difficulty": 0.9,
+          "thresholds": [
+            -0.8,
+            0.0,
+            0.8
+          ],
+          "anchor_pair_id": "phq4_2"
+        },
+        "phq4_item_3_capacity": {
+          "side": "capacity",
+          "difficulty": 1.1,
+          "thresholds": [
+            -0.8,
+            0.0,
+            0.8
+          ],
+          "anchor_pair_id": "phq4_3"
+        },
+        "phq4_item_4_capacity": {
+          "side": "capacity",
+          "difficulty": 1.3,
+          "thresholds": [
+            -0.8,
+            0.0,
+            0.8
+          ],
+          "anchor_pair_id": "phq4_4"
+        },
+        "ids_item_1_capacity": {
+          "side": "capacity",
+          "difficulty": 0.2,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_2_capacity": {
+          "side": "capacity",
+          "difficulty": 0.4,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_3_capacity": {
+          "side": "capacity",
+          "difficulty": 0.6,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_4_capacity": {
+          "side": "capacity",
+          "difficulty": 0.8,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_5_capacity": {
+          "side": "capacity",
+          "difficulty": 1.0,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_6_capacity": {
+          "side": "capacity",
+          "difficulty": 1.2,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_7_capacity": {
+          "side": "capacity",
+          "difficulty": 1.4,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_8_capacity": {
+          "side": "capacity",
+          "difficulty": 1.6,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_9_capacity": {
+          "side": "capacity",
+          "difficulty": 1.8,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        },
+        "ids_item_10_capacity": {
+          "side": "capacity",
+          "difficulty": 2.0,
+          "thresholds": [
+            -1.2,
+            -0.4,
+            0.4,
+            1.2
+          ],
+          "anchor_pair_id": null
+        }
+      }
+    },
+    "resource": {
+      "weight": 0.15,
+      "items": {
+        "csi_item_1_capacity": {
+          "side": "capacity",
+          "difficulty": -0.85,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_2_capacity": {
+          "side": "capacity",
+          "difficulty": -0.7,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_3_capacity": {
+          "side": "capacity",
+          "difficulty": -0.55,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_4_capacity": {
+          "side": "capacity",
+          "difficulty": -0.4,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_5_capacity": {
+          "side": "capacity",
+          "difficulty": -0.25,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_6_capacity": {
+          "side": "capacity",
+          "difficulty": -0.1,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_7_capacity": {
+          "side": "capacity",
+          "difficulty": 0.05,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_8_capacity": {
+          "side": "capacity",
+          "difficulty": 0.2,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_9_capacity": {
+          "side": "capacity",
+          "difficulty": 0.35,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_10_capacity": {
+          "side": "capacity",
+          "difficulty": 0.5,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_11_capacity": {
+          "side": "capacity",
+          "difficulty": 0.65,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_12_capacity": {
+          "side": "capacity",
+          "difficulty": 0.8,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
+        },
+        "csi_item_13_capacity": {
+          "side": "capacity",
+          "difficulty": 0.95,
+          "thresholds": [
+            0.0
+          ],
+          "anchor_pair_id": null
         }
       }
     }
