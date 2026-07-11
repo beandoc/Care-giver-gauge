@@ -189,7 +189,9 @@ class Patient(Base):
     sex = Column(String, nullable=False)
     primary_diagnosis = Column(String, nullable=True)
     cfs = Column(Integer, nullable=False)
+    disability_type = Column(String, default="other", nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
 
     assessments = orm_relationship("Assessment", back_populates="patient")
     households = orm_relationship("Household", back_populates="patient", cascade="all, delete-orphan")
@@ -491,7 +493,46 @@ class CaregiverPrescription(Base):
     user = orm_relationship("AppUser")
 
 
+class CareGroup(Base):
+    __tablename__ = "care_group"
+    
+    id = Column(Uuid, primary_key=True)
+    name = Column(String, nullable=False)
+    description = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    memberships = orm_relationship("CareGroupMembership", back_populates="group", cascade="all, delete-orphan")
+    posts = orm_relationship("CareGroupPost", back_populates="group", cascade="all, delete-orphan")
+
+
+class CareGroupMembership(Base):
+    __tablename__ = "care_group_membership"
+    
+    id = Column(Uuid, primary_key=True)
+    group_id = Column(Uuid, ForeignKey("care_group.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Uuid, ForeignKey("app_user.id", ondelete="CASCADE"), nullable=False)
+    role = Column(String, nullable=False)  # 'admin' | 'member'
+    joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    group = orm_relationship("CareGroup", back_populates="memberships")
+    user = orm_relationship("AppUser")
+
+
+class CareGroupPost(Base):
+    __tablename__ = "care_group_post"
+    
+    id = Column(Uuid, primary_key=True)
+    group_id = Column(Uuid, ForeignKey("care_group.id", ondelete="CASCADE"), nullable=False)
+    author_id = Column(Uuid, ForeignKey("app_user.id", ondelete="CASCADE"), nullable=False)
+    content = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    group = orm_relationship("CareGroup", back_populates="posts")
+    author = orm_relationship("AppUser")
+
+
 # ==========================================
+
 
 # Indices mapping
 # ==========================================

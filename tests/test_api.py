@@ -241,4 +241,79 @@ def test_educational_resources_and_prescriptions():
         assert completed_p["completed_at"] is not None
 
 
+def test_caregroups_and_patient_classifications():
+    from app.core.db import SessionLocal
+    from app.core.models import AppUser
+    import uuid
+    import datetime
+
+    # 1. Create a dummy AppUser in the database
+    db = SessionLocal()
+    user_id1 = uuid.uuid4()
+    user_id2 = uuid.uuid4()
+    user1 = AppUser(id=user_id1, name="Anjali Joshi", role="clinician")
+    user2 = AppUser(id=user_id2, name="Amit Joshi", role="nurse")
+    db.add(user1)
+    db.add(user2)
+    db.commit()
+    db.close()
+
+    with TestClient(app) as client:
+        # 2. Create Pediatric Patient with Autism
+        # DOB 2015-06-15 means child (<18 years)
+        res = client.post("/patients", json={
+            "dob": "2015-06-15",
+            "sex": "M",
+            "external_mrn": "MRN-KID-001",
+            "disability_type": "autism"
+        })
+        assert res.status_code == 201
+        patient_id = res.json()["id"]
+
+        # Verify age group derivation
+        res = client.get(f"/patients/{patient_id}/agegroup")
+        assert res.status_code == 200
+        age_data = res.json()
+        assert age_data["age_group"] == "child"
+        assert age_data["disability_type"] == "autism"
+
+        # 3. Create Caregroup Circle
+        res = client.post("/caregroups", json={
+            "name": "Joshi Pediatric Support Circle",
+            "description": "Family forum for care coordination",
+            "member_ids": [str(user_id1)]
+        })
+        assert res.status_code == 201
+        group_id = res.json()["id"]
+
+        # Add second member
+        res = client.post(f"/caregroups/{group_id}/members", json={
+            "user_id": str(user_id2),
+            "role": "member"
+        })
+        assert res.status_code == 200
+        assert res.json()["status"] == "added"
+
+        # 4. Message Board discussion
+        res = client.get(f"/caregroups/{group_id}/posts")
+        assert res.status_code == 200
+        assert len(res.json()) == 0
+
+        res = client.post(f"/caregroups/{group_id}/posts", json={
+            "author_id": str(user_id1),
+            "content": "Schedule clinical check for next Tuesday."
+        })
+        assert res.status_code == 201
+        assert res.json()["content"] == "Schedule clinical check for next Tuesday."
+
+        # Fetch posts
+        res = client.get(f"/caregroups/{group_id}/posts")
+        assert res.status_code == 200
+        posts = res.json()
+        assert len(posts) == 1
+        assert posts[0]["content"] == "Schedule clinical check for next Tuesday."
+        assert posts[0]["author_name"] == "Anjali Joshi"
+
+
+
 

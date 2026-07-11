@@ -30,8 +30,12 @@ from app.core.models import (
     AppUser,
     CareSetup,
     EducationalResource,
-    CaregiverPrescription
+    CaregiverPrescription,
+    CareGroup,
+    CareGroupMembership,
+    CareGroupPost
 )
+
 
 
 from app.core.clinical.engine import (
@@ -105,6 +109,21 @@ class PatientCreate(BaseModel):
     sex: str
     primary_diagnosis: Optional[str] = "Geriatric maintenance"
     cfs: Optional[int] = 3
+    disability_type: Optional[str] = "other"
+
+class CareGroupCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    member_ids: List[str]
+
+class AddMemberRequest(BaseModel):
+    user_id: str
+    role: Optional[str] = "member"
+
+class PostMessageRequest(BaseModel):
+    author_id: str
+    content: str
+
 
 class CareSetupCreate(BaseModel):
     locale: str
@@ -149,11 +168,13 @@ def create_patient(payload: PatientCreate, db: Session = Depends(get_db)):
         dob=datetime.datetime.strptime(payload.dob, "%Y-%m-%d").date(),
         sex=payload.sex,
         primary_diagnosis=payload.primary_diagnosis,
-        cfs=payload.cfs if payload.cfs is not None else 3
+        cfs=payload.cfs if payload.cfs is not None else 3,
+        disability_type=payload.disability_type or "other"
     )
     db.add(patient)
     db.commit()
     return {"id": str(patient_id), "external_mrn": payload.external_mrn, "dob": payload.dob, "sex": payload.sex}
+
 
 @app.post("/patients/{id}/caresetup", status_code=status.HTTP_200_OK)
 def save_care_setup(id: str, payload: CareSetupCreate, db: Session = Depends(get_db)):
@@ -981,3 +1002,126 @@ def execute_cat_step(id: str, payload: CatStepRequest, db: Session = Depends(get
         "reduced_precision": False,
         "administered_count": {"demand": count_demand, "capacity": count_capacity}
     }
+
+
+@app.post("/caregroups", status_code=status.HTTP_201_CREATED)
+def create_care_group(payload: CareGroupCreate, db: Session = Depends(get_db)):
+    group_id = uuid.uuid4()
+    group = CareGroup(
+        id=group_id,
+        name=payload.name,
+        description=payload.description
+    )
+    db.add(group)
+    
+    # Add initial members
+    for user_str in payload.member_ids:
+        user_uuid = uuid.UUID(user_str)
+        user = db.get(AppUser, user_uuid)
+        if user:
+            mem = CareGroupMembership(
+                id=uuid.uuid4(),
+                group_id=group_id,
+                user_id=user_uuid,
+                role="admin"
+            )
+            db.add(mem)
+            
+    db.commit()
+    return {"id": str(group_id), "name": payload.name, "description": payload.description}
+
+@app.post("/caregroups/{id}/members")
+def add_care_group_member(id: str, payload: AddMemberRequest, db: Session = Depends(get_db)):
+    group_uuid = uuid.UUID(id)
+    user_uuid = uuid.UUID(payload.user_id)
+    
+    group = db.get(CareGroup, group_uuid)
+    user = db.get(AppUser, user_uuid)
+    if not group or not user:
+        raise HTTPException(status_code=404, detail="Group or User not found")
+        
+    existing = db.query(CareGroupMembership).filter_by(group_id=group_uuid, user_id=user_uuid).first()
+    if existing:
+        return {"status": "already_member", "group_id": id, "user_id": payload.user_id}
+        
+    mem = CareGroupMembership(
+        id=uuid.uuid4(),
+        group_id=group_uuid,
+        user_id=user_uuid,
+        role=payload.role or "member"
+    )
+    db.add(mem)
+    db.commit()
+    return {"status": "added", "group_id": id, "user_id": payload.user_id}
+
+@app.get("/caregroups/{id}/posts")
+def get_care_group_posts(id: str, db: Session = Depends(get_db)):
+    group_uuid = uuid.UUID(id)
+    group = db.get(CareGroup, group_uuid)
+    if not group:
+        raise HTTPException(status_code=404, detail="Caregroup not found")
+        
+    posts = db.query(CareGroupPost).filter_by(group_id=group_uuid).order_by(CareGroupPost.created_at.asc()).all()
+    return [{
+        "id": str(p.id),
+        "author_id": str(p.author_id),
+        "author_name": p.author.name if p.author else "Unknown User",
+        "content": p.content,
+        "created_at": str(p.created_at)
+    } for p in posts]
+
+@app.post("/caregroups/{id}/posts", status_code=status.HTTP_201_CREATED)
+def post_care_group_message(id: str, payload: PostMessageRequest, db: Session = Depends(get_db)):
+    group_uuid = uuid.UUID(id)
+    author_uuid = uuid.UUID(payload.author_id)
+    
+    group = db.get(CareGroup, group_uuid)
+    author = db.get(AppUser, author_uuid)
+    if not group or not author:
+        raise HTTPException(status_code=404, detail="Group or Author not found")
+        
+    is_member = db.query(CareGroupMembership).filter_by(group_id=group_uuid, user_id=author_uuid).first()
+    if not is_member:
+        raise HTTPException(status_code=403, detail="User is not a member of this caregroup")
+        
+    post = CareGroupPost(
+        id=uuid.uuid4(),
+        group_id=group_uuid,
+        author_id=author_uuid,
+        content=payload.content
+    )
+    db.add(post)
+    db.commit()
+    return {
+        "id": str(post.id),
+        "author_name": author.name,
+        "content": post.content,
+        "created_at": str(post.created_at)
+    }
+
+@app.get("/patients/{id}/agegroup")
+def get_patient_age_group(id: str, db: Session = Depends(get_db)):
+    pat_uuid = uuid.UUID(id)
+    patient = db.get(Patient, pat_uuid)
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+        
+    today = datetime.date.today()
+    dob = patient.dob
+    age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+    
+    if age < 18:
+        group = "child"
+    elif age <= 69:
+        group = "adult"
+    else:
+        group = "older_adult"
+        
+    return {
+        "id": id,
+        "dob": str(dob),
+        "age": age,
+        "age_group": group,
+        "disability_type": patient.disability_type
+    }
+
