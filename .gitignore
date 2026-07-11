@@ -7,3 +7,5 @@ __pycache__/
 venv/
 *.log
 .chroma_db/
+.vercel
+.env*
