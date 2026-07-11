@@ -3,669 +3,1300 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Care-Gauge: Full Caregiver Support Dashboard (India)</title>
+    <title>Caregiver Gap Gauge — Clinician Hub</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-    <script src="https://unpkg.com/feather-icons"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .step-active { display: block; }
-        .step-inactive { display: none; }
-        .lang-btn {
-            padding: 0.25rem 0.75rem; border: 1px solid #d1d5db;
-            border-radius: 0.375rem; font-size: 0.875rem;
-            background-color: white; cursor: pointer;
-        }
-        .lang-btn.active {
-            background-color: #3b82f6; color: white; border-color: #3b82f6;
-        }
-        .form-section-title {
-            font-size: 1.25rem; font-weight: 600; color: #1e3a8a;
-            border-bottom: 2px solid #dbeafe; padding-bottom: 0.5rem; margin-bottom: 1.5rem;
-            display: flex; align-items: center;
-        }
-         .form-section-title i { margin-right: 0.75rem; }
-        .info-box {
-            background-color: #eff6ff; border-left: 4px solid #3b82f6;
-            padding: 1rem; border-radius: 0.25rem; margin-bottom: 1.5rem;
-            font-size: 0.875rem; color: #1e3a8a;
-        }
-        /* Print styles for Emergency Plan */
-        @media print {
-            body * { visibility: hidden; }
-            #print-area, #print-area * { visibility: visible; }
-            #print-area {
-                position: absolute; left: 0; top: 0;
-                width: 100%;
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
             }
+        }
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
         }
     </style>
+    <!-- Chart.js and Feather Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans antialiased pb-20">
 
-    <div id="app" class="max-w-4xl mx-auto p-4 md:p-8">
-        <!-- App content will be rendered here by JavaScript -->
-    </div>
-    
-    <!-- Modal for Emergency Plan -->
-    <div id="emergency-plan-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl max-h-full overflow-y-auto">
-            <div id="modal-content"></div>
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-extrabold bg-gradient-to-r from-teal-600 to-emerald-600 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent font-display">Care-Gauge</span>
+                <span class="text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">Clinician IA v1.3</span>
+            </div>
+
+            <!-- Role Selector & Language Toggles -->
+            <div class="flex items-center space-x-3">
+                <!-- Role Selector -->
+                <div class="relative">
+                    <select id="role-selector" onchange="changeRole(this.value)" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none cursor-pointer">
+                        <option value="clinician" selected>Role: Clinician</option>
+                        <option value="nurse">Role: Nurse</option>
+                        <option value="asha">Role: ASHA Field Worker</option>
+                        <option value="admin">Role: Administrator</option>
+                    </select>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleDarkMode()" class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                    <i data-feather="sun" class="w-4 h-4 dark:hidden"></i>
+                    <i data-feather="moon" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+            </div>
         </div>
-    </div>
+    </header>
 
+    <!-- Main Dynamic Application Box -->
+    <main class="max-w-7xl mx-auto px-4 py-8" id="app">
+        <!-- Rendered dynamically -->
+    </main>
+
+    <!-- Bottom Navigation Bar (Offline/Clinician Routing) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 lg:hidden">
+        <div class="flex justify-around items-center h-16 max-w-lg mx-auto" id="mobile-nav">
+            <!-- Nav buttons loaded dynamically based on active role -->
+        </div>
+    </nav>
 
     <script>
-        // --- TRANSLATION DATA ---
-        const translations = {
-            en: {
-                title: "Care-Gauge",
-                // Home
-                homeTitle: "Welcome to Your Care Dashboard",
-                homeDesc: "This tool helps you track patient needs and your own stress levels. Take the weekly check-in to monitor your well-being.",
-                homeNoData: "No assessment data found. Please start with the full assessment.",
-                startFullAssessment: "Start Full Assessment",
-                takeWeekly: "Take This Week's Check-in",
-                patientNeedsSummary: "Patient Needs Summary (from initial assessment)",
-                caregiverStrainHistory: "Your Weekly Strain History",
-                // Assessment
-                assessmentTitle: "Comprehensive Assessment",
-                cgaTitle: "Part 1: Geriatric Assessment (One-Time)",
-                cgaDesc: "This section assesses the patient's needs. It only needs to be completed once.",
-                dischargeDate: "Patient's Hospital Discharge Date",
-                mobilityFalls: "Mobility & Falls",
-                nutritionHealth: "Nutrition & Health",
-                cogMood: "Cognition & Mood",
-                medsEnv: "Medication & Environment",
-                weeklyTitle: "Part 2: Weekly Caregiver Check-in",
-                weeklyDesc: "Answer these questions based on how you've felt over the past week.",
-                // Report
-                reportTitle: "Your Comprehensive Care Report",
-                reportSubtitle: "Use this to understand the care situation and your own well-being.",
-                disclaimer: "Disclaimer: This is an informational tool, not a medical diagnosis.",
-                patientNeedsScore: "Patient Needs Score",
-                patientNeedsDesc: "A score based on the initial Geriatric Assessment. Higher means more care is needed.",
-                caregiverBurdenScore: "This Week's Caregiver Burden",
-                caregiverBurdenDesc: "Your personal strain level for this week.",
-                careGapTitle: "Care Gap Analysis",
-                careGapDesc: "This compares the patient's needs with your current burden. A high burden score relative to needs is a key warning sign for burnout.",
-                strainTrendTitle: "Your Strain Trend",
-                strainTrendDesc: "This chart tracks your weekly stress. A consistent upward trend requires action.",
-                respiteTitle: "Your Personalized Respite Plan",
-                recommendationsTitle: "Guidance & Recommendations",
-                emergencyPlanTitle: "Emergency Plan",
-                createEmergencyPlan: "Create / Edit Emergency Plan",
-                shareReport: "Share Report with Family",
-                // Buttons
-                next: "Next", back: "Back", submit: "Submit", startOver: "Reset and Start New Assessment",
-                // Recommendations
-                recStable: "Your stress is stable or improving. Continue your self-care routines.",
-                recSlightIncrease: "A slight increase in stress is noted. Be proactive: schedule a short break this week and ask for help with one task.",
-                recHighAndStable: "Your stress is consistently high. This is a serious risk for burnout. It is crucial to use professional respite care services.",
-                recBreakpoint: "BREAKPOINT WARNING: Your stress has increased significantly. This is a critical sign of burnout. Please take immediate action: 1. Call a support helpline today. 2. Arrange for at least one full day of respite this week.",
-                // Resources
-                localTitle: "Local Pune Resources",
-                nationalTitle: "National Indian Resources",
-                // Emergency Plan Modal
-                epTitle: "Emergency Health Plan",
-                epName: "Patient's Full Name",
-                epDob: "Date of Birth",
-                epPrimaryDoctor: "Primary Doctor's Name & Contact",
-                epEmergencyContact: "Emergency Contact (Name & Relation)",
-                epConditions: "Major Health Conditions (e.g., Diabetes, Heart Disease)",
-                epAllergies: "Known Allergies",
-                epMedications: "Current Medications (Name and Dosage)",
-                epSave: "Save Plan",
-                epPrint: "Print Plan",
-                epClose: "Close",
-                // Share Modal
-                shareTitle: "Shareable Family Report",
-                shareDesc: "Copy and share this private link with family members. They will see a read-only summary of the patient's needs and your stress trend.",
-                shareCopy: "Copy Link",
-                shareCopied: "Copied!",
+        // ==========================================
+        // 1. Static Configuration & Mock Data (Offline Fallbacks)
+        // ==========================================
+
+        const API_URL = "http://127.0.0.1:8000";
+        let apiOnline = false;
+        let currentRole = "clinician";
+        let activePatientId = "p1";
+        let activeDomainTab = "physical";
+
+        // Version Stamping Info
+        const CONFIG_VERSIONS = {
+            engine_version: "1.3.0",
+            weights_version: "in_geriatric_v2",
+            calibration_version: "1.3.0",
+            cat_config_version: "1.0.0"
+        };
+
+        // Static parameters v1 item definitions for local CAT fallback simulation
+        const LOCAL_CAT_PARAMS = {
+            physical: {
+                items: {
+                    "adl_feeding_demand": { side: "demand", difficulty: -1.5, thresholds: [0.0, -0.5, 0.5] },
+                    "adl_feeding_capacity": { side: "capacity", difficulty: -1.5, thresholds: [0.0, -0.5, 0.5] },
+                    "adl_dressing_demand": { side: "demand", difficulty: -0.8, thresholds: [0.0, -0.2, 0.2] },
+                    "adl_dressing_capacity": { side: "capacity", difficulty: -0.8, thresholds: [0.0, -0.2, 0.2] },
+                    "adl_bathing_demand": { side: "demand", difficulty: 0.0, thresholds: [0.0, -0.1, 0.1] },
+                    "adl_bathing_capacity": { side: "capacity", difficulty: 0.0, thresholds: [0.0, -0.1, 0.1] },
+                    "adl_toileting_demand": { side: "demand", difficulty: 0.5, thresholds: [0.0, 0.0, 0.5] },
+                    "adl_toileting_capacity": { side: "capacity", difficulty: 0.5, thresholds: [0.0, 0.0, 0.5] },
+                    "adl_transfer_demand": { side: "demand", difficulty: 1.2, thresholds: [0.0, 0.2, 0.8] },
+                    "adl_transfer_capacity": { side: "capacity", difficulty: 1.2, thresholds: [0.0, 0.2, 0.8] },
+                    "adl_mobilize_demand": { side: "demand", difficulty: 1.8, thresholds: [0.0, 0.5, 1.0] },
+                    "adl_mobilize_capacity": { side: "capacity", difficulty: 1.8, thresholds: [0.0, 0.5, 1.0] }
+                }
             },
-            hi: {
-                title: "केयर-गेज",
-                homeTitle: "आपके केयर डैशबोर्ड में आपका स्वागत है", homeDesc: "यह उपकरण आपको रोगी की जरूरतों और आपके अपने तनाव के स्तर को ट्रैक करने में मदद करता है। अपनी भलाई की निगरानी के लिए साप्ताहिक जांच करें।", homeNoData: "कोई मूल्यांकन डेटा नहीं मिला। कृपया पूर्ण मूल्यांकन के साथ शुरू करें।", startFullAssessment: "पूर्ण मूल्यांकन शुरू करें", takeWeekly: "इस सप्ताह की जांच करें", patientNeedsSummary: "रोगी की आवश्यकता का सारांश", caregiverStrainHistory: "आपका साप्ताहिक तनाव इतिहास", assessmentTitle: "व्यापक मूल्यांकन", cgaTitle: "भाग 1: जराचिकित्सा मूल्यांकन (एक बार)", cgaDesc: "यह खंड रोगी की जरूरतों का आकलन करता है। इसे केवल एक बार पूरा करने की आवश्यकता है।", dischargeDate: "रोगी की अस्पताल से छुट्टी की तारीख", mobilityFalls: "गतिशीलता और गिरना", nutritionHealth: "पोषण और स्वास्थ्य", cogMood: "संज्ञान और मनोदशा", medsEnv: "दवा और पर्यावरण", weeklyTitle: "भाग 2: साप्ताहिक देखभालकर्ता जांच", weeklyDesc: "पिछले सप्ताह आपने कैसा महसूस किया है, उसके आधार पर इन सवालों के जवाब दें।", reportTitle: "आपकी व्यापक देखभाल रिपोर्ट", reportSubtitle: "देखभाल की स्थिति और अपनी भलाई को समझने के लिए इसका उपयोग करें।", disclaimer: "अस्वीकरण: यह एक सूचनात्मक उपकरण है, चिकित्सा निदान नहीं।", patientNeedsScore: "रोगी की आवश्यकता का स्कोर", patientNeedsDesc: "प्रारंभिक मूल्यांकन पर आधारित स्कोर।", caregiverBurdenScore: "इस सप्ताह का देखभालकर्ता का बोझ", caregiverBurdenDesc: "आपका व्यक्तिगत तनाव स्तर।", careGapTitle: "देखभाल का अंतर विश्लेषण", careGapDesc: "यह रोगी की जरूरतों की तुलना आपके वर्तमान बोझ से करता है।", strainTrendTitle: "आपका तनाव की प्रवृत्ति", strainTrendDesc: "यह चार्ट आपके साप्ताहिक तनाव को ट्रैक करता है।", respiteTitle: "आपकी व्यक्तिगत राहत योजना", recommendationsTitle: "मार्गदर्शन और सिफारिशें", emergencyPlanTitle: "आपातकालीन योजना", createEmergencyPlan: "आपातकालीन योजना बनाएं/संपादित करें", shareReport: "परिवार के साथ रिपोर्ट साझा करें", next: "अगला", back: "पिछला", submit: "जमा करें", startOver: "रीसेट करें और नया मूल्यांकन शुरू करें", recStable: "आपका तनाव स्थिर है या सुधर रहा है।", recSlightIncrease: "तनाव में थोड़ी वृद्धि देखी गई है। सक्रिय रहें।", recHighAndStable: "आपका तनाव लगातार उच्च है। यह बर्नआउट के लिए एक गंभीर खतरा है।", recBreakpoint: "ब्रेकप्वाइंट चेतावनी: आपका तनाव काफी बढ़ गया है। तत्काल कार्रवाई करें।", localTitle: "पुणे के स्थानीय संसाधन", nationalTitle: "राष्ट्रीय भारतीय संसाधन", epTitle: "आपातकालीन स्वास्थ्य योजना", epName: "रोगी का पूरा नाम", epDob: "जन्म तिथि", epPrimaryDoctor: "प्राथमिक डॉक्टर का नाम और संपर्क", epEmergencyContact: "आपातकालीन संपर्क (नाम और संबंध)", epConditions: "प्रमुख स्वास्थ्य स्थितियां", epAllergies: "ज्ञात एलर्जी", epMedications: "वर्तमान दवाएं (नाम और खुराक)", epSave: "योजना सहेजें", epPrint: "योजना प्रिंट करें", epClose: "बंद करें", shareTitle: "साझा करने योग्य पारिवारिक रिपोर्ट", shareDesc: "इस निजी लिंक को कॉपी करें और परिवार के सदस्यों के साथ साझा करें।", shareCopy: "लिंक कॉपी करें", shareCopied: "कॉपी किया गया!",
+            medical: {
+                items: {
+                    "med_oral_demand": { side: "demand", difficulty: -2.0, thresholds: [0.0, 0.0] },
+                    "med_oral_capacity": { side: "capacity", difficulty: -2.0, thresholds: [0.0, 0.0] },
+                    "med_vitals_demand": { side: "demand", difficulty: -1.0, thresholds: [0.0, -0.2, 0.2] },
+                    "med_vitals_capacity": { side: "capacity", difficulty: -1.0, thresholds: [0.0, -0.2, 0.2] },
+                    "med_wound_demand": { side: "demand", difficulty: 0.2, thresholds: [0.0, 0.0, 0.5] },
+                    "med_wound_capacity": { side: "capacity", difficulty: 0.2, thresholds: [0.0, 0.0, 0.5] },
+                    "med_injection_demand": { side: "demand", difficulty: 0.8, thresholds: [0.0, 0.1, 0.4] },
+                    "med_injection_capacity": { side: "capacity", difficulty: 0.8, thresholds: [0.0, 0.1, 0.4] },
+                    "med_pd_sterile_demand": { side: "demand", difficulty: 2.2, thresholds: [0.0, 0.5, 1.0] },
+                    "med_pd_sterile_capacity": { side: "capacity", difficulty: 2.2, thresholds: [0.0, 0.5, 1.0] }
+                }
             },
-            mr: {
-                title: "केअर-गेज",
-                homeTitle: "तुमच्या केअर डॅशबोर्डमध्ये स्वागत आहे", homeDesc: "हे साधन तुम्हाला रुग्णांच्या गरजा आणि तुमच्या स्वतःच्या तणावाच्या पातळीचा मागोवा घेण्यास मदत करते.", homeNoData: "कोणताही मूल्यांकन डेटा आढळला नाही. कृपया पूर्ण मूल्यांकनासह प्रारंभ करा.", startFullAssessment: "पूर्ण मूल्यांकन सुरू करा", takeWeekly: "या आठवड्याची तपासणी करा", patientNeedsSummary: "रुग्णाच्या गरजांचा सारांश", caregiverStrainHistory: "तुमचा साप्ताहिक तणाव इतिहास", assessmentTitle: "सर्वसमावेशक मूल्यांकन", cgaTitle: "भाग १: जेरियाट्रिक मूल्यांकन (एकदाच)", cgaDesc: "हा विभाग रुग्णाच्या गरजांचे मूल्यांकन करतो.", dischargeDate: "रुग्णालयातून डिस्चार्जची तारीख", mobilityFalls: "गतिशीलता आणि पडणे", nutritionHealth: "पोषण आणि आरोग्य", cogMood: "संज्ञानात्मक आणि मनःस्थिती", medsEnv: "औषध आणि पर्यावरण", weeklyTitle: "भाग २: साप्ताहिक काळजीवाहू तपासणी", weeklyDesc: "गेल्या आठवड्यात तुम्हाला कसे वाटले यावर आधारित या प्रश्नांची उत्तरे द्या.", reportTitle: "तुमचा सर्वसमावेशक काळजी अहवाल", reportSubtitle: "काळजीची परिस्थिती आणि तुमचे स्वतःचे आरोग्य समजून घेण्यासाठी याचा वापर करा.", disclaimer: "अस्वीकरण: हे एक माहितीपूर्ण साधन आहे, वैद्यकीय निदान नाही.", patientNeedsScore: "रुग्णाच्या गरजेचा स्कोअर", patientNeedsDesc: "प्राथमिक मूल्यांकनावर आधारित स्कोअर.", caregiverBurdenScore: "या आठवड्याचे काळजीवाहू ओझे", caregiverBurdenDesc: "तुमची वैयक्तिक तणाव पातळी.", careGapTitle: "काळजीतील तफावत विश्लेषण", careGapDesc: "हे रुग्णाच्या गरजा आणि तुमच्या सध्याच्या ओझ्याची तुलना करते.", strainTrendTitle: "तुमचा तणाव कल", strainTrendDesc: "हा चार्ट तुमच्या साप्ताहिक तणावाचा मागोवा ठेवतो.", respiteTitle: "तुमची वैयक्तिक विश्रांती योजना", recommendationsTitle: "मार्गदर्शन आणि शिफारसी", emergencyPlanTitle: "आपत्कालीन योजना", createEmergencyPlan: "आपत्कालीन योजना तयार करा/संपादित करा", shareReport: "कुटुंबासह अहवाल सामायिक करा", next: "पुढील", back: "मागे", submit: "प्रस्तुत करा", startOver: "रीसेट करा आणि नवीन मूल्यांकन सुरू करा", recStable: "तुमचा तणाव स्थिर आहे किंवा सुधारत आहे.", recSlightIncrease: "तणावात थोडी वाढ दिसून आली आहे. सक्रिय रहा.", recHighAndStable: "तुमचा तणाव सातत्याने उच्च आहे. हे बर्नआउटसाठी एक गंभीर धोका आहे.", recBreakpoint: "ब्रेकपॉइंट चेतावणी: तुमचा तणाव लक्षणीयरीत्या वाढला आहे. त्वरित कारवाई करा.", localTitle: "पुण्यातील स्थानिक संसाधने", nationalTitle: "राष्ट्रीय भारतीय संसाधने", epTitle: "आपत्कालीन आरोग्य योजना", epName: "रुग्णाचे पूर्ण नाव", epDob: "जन्म तारीख", epPrimaryDoctor: "प्राथमिक डॉक्टरचे नाव आणि संपर्क", epEmergencyContact: "आपत्कालीन संपर्क (नाव आणि नाते)", epConditions: "प्रमुख आरोग्य समस्या", epAllergies: "ज्ञात ऍलर्जी", epMedications: "सध्याची औषधे (नाव आणि डोस)", epSave: "योजना जतन करा", epPrint: "योजना प्रिंट करा", epClose: "बंद करा", shareTitle: "सामायिक करण्यायोग्य कौटुंबिक अहवाल", shareDesc: "ही खाजगी लिंक कॉपी करा आणि कुटुंबातील सदस्यांसह सामायिक करा.", shareCopy: "लिंक कॉपी करा", shareCopied: "कॉपी केले!",
+            safety: {
+                items: {
+                    "safe_hazard_demand": { side: "demand", difficulty: -1.2, thresholds: [0.0, 0.0] },
+                    "safe_hazard_capacity": { side: "capacity", difficulty: -1.2, thresholds: [0.0, 0.0] },
+                    "safe_supervision_demand": { side: "demand", difficulty: 0.4, thresholds: [0.0, -0.3, 0.3] },
+                    "safe_supervision_capacity": { side: "capacity", difficulty: 0.4, thresholds: [0.0, -0.3, 0.3] },
+                    "safe_emergency_demand": { side: "demand", difficulty: 1.5, thresholds: [0.0, 0.0, 0.6] },
+                    "safe_emergency_capacity": { side: "capacity", difficulty: 1.5, thresholds: [0.0, 0.0, 0.6] }
+                }
             }
         };
 
-        const questions = {
-            en: {
-                falls: "In the past year, has the person had 2 or more falls, or one fall that required medical attention?", chairStand: "Does the person need to use their arms to push up from a chair?", nutrition: "Has the person unintentionally lost weight in the last 6 months, or had a poor appetite?", incontinence: "Does the person have problems with bladder control (urinary incontinence)?", cognition: "Has the person become more forgetful in the last 12 months, to an extent that it affects their daily life?", mood: "During the last month, have they often been bothered by feeling down, depressed, or hopeless?", medsCount: "How many different prescribed medications does the person take each day?", environment: "Are there any potential hazards at home, like loose rugs, poor lighting, or clutter?",
-                zbi1: "Do you feel you don't have enough time for yourself?", zbi2: "Do you feel stressed juggling caregiving with work or family?", zbi3: "Do you feel angry when you are around your relative?", zbi4: "Does your caregiving situation negatively affect your relationships?", zbi5: "Do you feel strained or tense when you are with your relative?", zbi6: "Do you feel your own health has gotten worse because of caregiving?", zbi7: "Do you feel you don't have enough privacy?", zbi8: "Do you feel your social life has suffered?", zbi9: "Do you feel you have lost control of your life?", zbi10: "Do you feel unsure about what you should be doing?", zbi11: "Do you feel you should be doing more?", zbi12: "Overall, do you feel you could be doing a better job?",
+        // Item text labels mapped for clinician admin view
+        const ITEM_TEXTS = {
+            adl_feeding_demand: "Does the patient require assistance with feeding?",
+            adl_feeding_capacity: "Can the caregiver assist the patient with eating unaided?",
+            adl_dressing_demand: "Does the patient require assistance with dressing?",
+            adl_dressing_capacity: "Can the caregiver dress the patient safely unaided?",
+            adl_bathing_demand: "Does the patient require assistance with bathing?",
+            adl_bathing_capacity: "Can the caregiver safely bathe the patient?",
+            adl_toileting_demand: "Does the patient require toileting support?",
+            adl_toileting_capacity: "Can the caregiver manage patient toileting routines?",
+            adl_transfer_demand: "Does the patient require assistance with bed-to-chair transfers?",
+            adl_transfer_capacity: "Can the caregiver perform transfers safely alone?",
+            adl_mobilize_demand: "Does the patient require device assistance to mobilize?",
+            adl_mobilize_capacity: "Can the caregiver assist with wheelchair/walker operations?",
+            med_oral_demand: "Does the patient take complex oral medications?",
+            med_oral_capacity: "Can the caregiver administer meds on time?",
+            med_vitals_demand: "Does the patient require vital signs monitoring?",
+            med_vitals_capacity: "Can the caregiver measure and log vitals accurately?",
+            med_wound_demand: "Does the patient have active wound exit-site care needs?",
+            med_wound_capacity: "Can the caregiver apply clean dressings?",
+            med_injection_demand: "Does the patient require daily subcutaneous injections?",
+            med_injection_capacity: "Can the caregiver inject correctly (insulin/EPO)?",
+            med_pd_sterile_demand: "Does the patient require peritoneal dialysis (PD) at home?",
+            med_pd_sterile_capacity: "[OBSERVED TEACH-BACK] Demonstrate sterile PD exchange process:",
+            safe_hazard_demand: "Does the residence present physical fall hazards?",
+            safe_hazard_capacity: "Can the caregiver identify and modify home safety risks?",
+            safe_supervision_demand: "Does the patient require continuous watching (wandering)?",
+            safe_supervision_capacity: "Can the caregiver provide 24h supervision coverage?",
+            safe_emergency_demand: "Does the patient have high acute emergency risks?",
+            safe_emergency_capacity: "Can the caregiver correctly state emergency guidelines?"
+        };
+
+        // Mock subjects list representing Pune clinic roster
+        const MOCK_PATIENTS = {
+            "p1": {
+                id: "p1",
+                name: "Ramesh Patil",
+                age: 74,
+                mrn: "MRN-PUNE-9844",
+                zone: "red",
+                overall_gap: 12.5,
+                trend: "widening",
+                overdue: true,
+                red_domains: ["physical", "safety"],
+                caregivers: [
+                    { name: "Pooja Patil", relationship: "Daughter-in-law", is_primary: true, capacity: 55 },
+                    { name: "Suresh Patil", relationship: "Son", is_primary: false, capacity: 30 }
+                ],
+                trajectory: [
+                    { date: "2026-04-10", score: 4.1 },
+                    { date: "2026-05-15", score: 8.3 },
+                    { date: "2026-07-11", score: 12.5 }
+                ],
+                domain_gaps: [
+                    { key: "physical", demand: 75, capacity: 40, gap: 35, zone: "red", method: "IRT" },
+                    { key: "medical", demand: 50, capacity: 60, gap: -10, zone: "green", method: "IRT" },
+                    { key: "cognitive_behavioral", demand: 40, capacity: 50, gap: -10, zone: "green", method: "CTT" },
+                    { key: "safety", demand: 80, capacity: 50, gap: 30, zone: "red", method: "IRT" },
+                    { key: "psychosocial", demand: 65, capacity: 35, gap: 30, zone: "red", method: "CTT" },
+                    { key: "resource", demand: 30, capacity: 40, gap: -10, zone: "green", method: "CTT" }
+                ]
             },
-            hi: {
-                falls: "पिछले वर्ष में, क्या व्यक्ति 2 या अधिक बार गिरा है, या एक बार गिरने पर चिकित्सा ध्यान देने की आवश्यकता हुई है?", chairStand: "क्या व्यक्ति को कुर्सी से उठने के लिए अपनी बाहों का उपयोग करने की आवश्यकता है?", nutrition: "क्या पिछले 6 महीनों में व्यक्ति का अनजाने में वजन कम हुआ है, या भूख कम लगी है?", incontinence: "क्या व्यक्ति को मूत्राशय पर नियंत्रण (मूत्र असंयम) में समस्या है?", cognition: "क्या पिछले 12 महीनों में व्यक्ति अधिक भुलक्कड़ हो गया है, इस हद तक कि यह उनके दैनिक जीवन को प्रभावित करता है?", mood: "पिछले महीने के दौरान, क्या वे अक्सर उदास, निराश या हताश महसूस करने से परेशान रहे हैं?", medsCount: "व्यक्ति प्रतिदिन कितनी अलग-अलग निर्धारित दवाएं लेता है?", environment: "क्या घर में कोई संभावित खतरा है, जैसे ढीले कालीन, खराब रोशनी, या अव्यवस्था?",
-                zbi1: "क्या आपको लगता है कि आपके पास अपने लिए पर्याप्त समय नहीं है?", zbi2: "क्या आप काम या परिवार के साथ देखभाल की जिम्मेदारियों को संभालने में तनाव महसूस करते हैं?", zbi3: "क्या आप अपने रिश्तेदार के पास होने पर गुस्सा महसूस करते हैं?", zbi4: "क्या आपकी देखभाल की स्थिति आपके रिश्तों पर नकारात्मक प्रभाव डालती है?", zbi5: "क्या आप अपने रिश्तेदार के साथ होने पर तनाव या खिंचाव महसूस करते हैं?", zbi6: "क्या आपको लगता है कि देखभाल करने के कारण आपका अपना स्वास्थ्य खराब हो गया है?", zbi7: "क्या आपको लगता है कि आपके पास पर्याप्त गोपनीयता नहीं है?", zbi8: "क्या आपको लगता है कि आपका सामाजिक जीवन प्रभावित हुआ है?", zbi9: "क्या आपको लगता है कि आपने अपने जीवन पर नियंत्रण खो दिया है?", zbi10: "क्या आप अनिश्चित महसूस करते हैं कि आपको क्या करना चाहिए?", zbi11: "क्या आपको लगता है कि आपको और अधिक करना चाहिए?", zbi12: "कुल मिलाकर, क्या आपको लगता है कि आप बेहतर काम कर सकते हैं?",
+            "p2": {
+                id: "p2",
+                name: "Lata Deshmukh",
+                age: 81,
+                mrn: "MRN-PUNE-3122",
+                zone: "green",
+                overall_gap: -8.3,
+                trend: "stable",
+                overdue: false,
+                red_domains: [],
+                caregivers: [
+                    { name: "Meena Deshmukh", relationship: "Daughter", is_primary: true, capacity: 80 }
+                ],
+                trajectory: [
+                    { date: "2026-06-01", score: -5.2 },
+                    { date: "2026-07-10", score: -8.3 }
+                ],
+                domain_gaps: [
+                    { key: "physical", demand: 30, capacity: 70, gap: -40, zone: "green", method: "CTT" },
+                    { key: "medical", demand: 20, capacity: 80, gap: -60, zone: "green", method: "CTT" },
+                    { key: "cognitive_behavioral", demand: 15, capacity: 80, gap: -65, zone: "green", method: "CTT" },
+                    { key: "safety", demand: 40, capacity: 80, gap: -40, zone: "green", method: "CTT" },
+                    { key: "psychosocial", demand: 30, capacity: 70, gap: -40, zone: "green", method: "CTT" },
+                    { key: "resource", demand: 25, capacity: 80, gap: -55, zone: "green", method: "CTT" }
+                ]
             },
-            mr: {
-                falls: "गेल्या वर्षभरात, व्यक्ती २ किंवा अधिक वेळा पडली आहे का, किंवा एकदा पडून वैद्यकीय मदतीची गरज लागली आहे का?", chairStand: "व्यक्तीला खुर्चीवरून उठण्यासाठी हातांचा वापर करण्याची गरज आहे का?", nutrition: "गेल्या ६ महिन्यांत व्यक्तीचे वजन अनपेक्षितपणे कमी झाले आहे का, किंवा भूक कमी झाली आहे का?", incontinence: "व्यक्तीला मूत्राशय नियंत्रणाची (लघवीची गळती) समस्या आहे का?", cognition: "गेल्या १२ महिन्यांत व्यक्ती अधिक विसरभोळी झाली आहे का, इतकी की त्याचा त्यांच्या दैनंदिन जीवनावर परिणाम होतो?", mood: "गेल्या महिन्यात, ते अनेकदा उदास, निराश किंवा हताश वाटण्याने त्रस्त झाले आहेत का?", medsCount: "व्यक्ती दररोज किती वेगवेगळ्या निर्धारित औषधे घेते?", environment: "घरात सैल गालिचे, कमी प्रकाश किंवा पसारा यासारखे काही संभाव्य धोके आहेत का?",
-                zbi1: "तुम्हाला तुमच्यासाठी पुरेसा वेळ मिळत नाही असे वाटते का?", zbi2: "काम किंवा कुटुंबासोबत काळजी घेताना तुम्हाला तणाव जाणवतो का?", zbi3: "तुम्ही तुमच्या नातेवाईकाजवळ असताना तुम्हाला राग येतो का?", zbi4: "तुमची काळजी घेण्याची परिस्थिती तुमच्या नात्यांवर नकारात्मक परिणाम करते का?", zbi5: "तुम्ही तुमच्या नातेवाईकासोबत असताना तुम्हाला तणाव किंवा ताण जाणवतो का?", zbi6: "काळजी घेतल्यामुळे तुमचे स्वतःचे आरोग्य बिघडले आहे असे तुम्हाला वाटते का?", zbi7: "तुम्हाला पुरेशी प्रायव्हसी मिळत नाही असे वाटते का?", zbi8: "तुमचे सामाजिक जीवन प्रभावित झाले आहे असे तुम्हाला वाटते का?", zbi9: "तुम्ही तुमच्या आयुष्यावरील नियंत्रण गमावले आहे असे तुम्हाला वाटते का?", zbi10: "तुम्ही काय करावे याबद्दल तुम्हाला अनिश्चितता वाटते का?", zbi11: "तुम्ही अधिक काही केले पाहिजे असे तुम्हाला वाटते का?", zbi12: "एकंदरीत, तुम्ही अधिक चांगले काम करू शकता असे तुम्हाला वाटते का?",
+            "p3": {
+                id: "p3",
+                name: "Anil Kulkarni",
+                age: 68,
+                mrn: "MRN-PUNE-5722",
+                zone: "amber",
+                overall_gap: 4.8,
+                trend: "closing",
+                overdue: false,
+                red_domains: [],
+                caregivers: [
+                    { name: "Sunil Kulkarni", relationship: "Son", is_primary: true, capacity: 60 },
+                    { name: "Rahul Kulkarni", relationship: "Grandson", is_primary: false, capacity: 40 }
+                ],
+                trajectory: [
+                    { date: "2026-05-01", score: 10.5 },
+                    { date: "2026-06-15", score: 7.2 },
+                    { date: "2026-07-11", score: 4.8 }
+                ],
+                domain_gaps: [
+                    { key: "physical", demand: 60, capacity: 55, gap: 5, zone: "amber", method: "CTT" },
+                    { key: "medical", demand: 45, capacity: 50, gap: -5, zone: "green", method: "CTT" },
+                    { key: "cognitive_behavioral", demand: 30, capacity: 60, gap: -30, zone: "green", method: "CTT" },
+                    { key: "safety", demand: 50, capacity: 50, gap: 0, zone: "green", method: "CTT" },
+                    { key: "psychosocial", demand: 55, capacity: 45, gap: 10, zone: "amber", method: "CTT" },
+                    { key: "resource", demand: 40, capacity: 50, gap: -10, zone: "green", method: "CTT" }
+                ]
             }
         };
-        
-        const puneServices = {
-            respiteCare: [{ name: "Silver Linings Foundation", contact: "9822123456", area: "Respite & Day Care, Kothrud" }],
-            counseling: [{ name: "Connecting NGO", contact: "9922001122", area: "Mental Health Helpline" }],
-            geriatricians: [{ name: "Dr. Sharma's Geriatric Clinic", contact: "020-24445566", area: "Sadashiv Peth" }],
-        };
-        const nationalResources = {
-            helpage: { name: "HelpAge India - Elder Helpline", url: "https://www.helpageindia.org/what-we-do/helpline/" },
-            ardsi: { name: "ARDSI - Dementia Support", url: "https://ardsi.org/" }
+
+        // Active CAT Administration state
+        let catState = {
+            assessmentId: null,
+            domain: "physical",
+            currentItemId: null,
+            answers: {},
+            history: [],
+            status: "measuring",
+            thetaDemand: 0.0,
+            thetaCapacity: 0.0,
+            seGap: 1.414,
+            reducedPrecision: false
         };
 
-        let currentLanguage = 'en';
-        const appContainer = document.getElementById('app');
-        const DB_KEY = 'careGaugeFullAppV2';
+        // Audit Log storage
+        let auditLog = [
+            { timestamp: "2026-07-11T09:12:00Z", role: "admin", action: "Active Calibration parameters locked to v1.3.0" },
+            { timestamp: "2026-07-11T10:04:15Z", role: "clinician", action: "Initiated T0 assessment shell for Ramesh Patil" }
+        ];
 
-        // --- DATABASE HELPERS ---
-        function getDb() {
+        // Roster filter state
+        let rosterFilters = {
+            zone: "all",
+            trend: "all",
+            overdue: false,
+            search: ""
+        };
+
+        // ==========================================
+        // 2. Connectivity & Server Synchronization
+        // ==========================================
+
+        async function checkApiOnline() {
             try {
-                const data = localStorage.getItem(DB_KEY);
-                return data ? JSON.parse(data) : { cga: null, burdenScores: [] };
+                const res = await fetch(`${API_URL}/config/weights`);
+                if (res.ok) {
+                    apiOnline = true;
+                    console.log("FastAPI scoring engine is ONLINE.");
+                } else {
+                    apiOnline = false;
+                }
             } catch (e) {
-                console.error("Could not access localStorage", e);
-                return { cga: null, burdenScores: [] };
+                apiOnline = false;
+                console.log("FastAPI engine is OFFLINE. Running locally in offline-first simulation.");
+            }
+            updateConnectionBadge();
+        }
+
+        function updateConnectionBadge() {
+            const container = document.getElementById("connection-badge");
+            if (!container) return;
+            
+            if (apiOnline) {
+                container.className = "inline-flex items-center text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 py-1 rounded-full font-bold";
+                container.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> API Connected`;
+            } else {
+                container.className = "inline-flex items-center text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/20 px-2.5 py-1 rounded-full font-bold";
+                container.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span> Offline Mode`;
             }
         }
 
-        function saveDb(db) {
-            try {
-                localStorage.setItem(DB_KEY, JSON.stringify(db));
-            } catch (e) {
-                console.error("Could not save to localStorage", e);
-            }
-        }
-        
-        function resetDb() {
-            try {
-                localStorage.removeItem(DB_KEY);
-            } catch (e) {
-                console.error("Could not remove from localStorage", e);
-            }
-            render();
-        }
+        // ==========================================
+        // 3. Routing Entry Point
+        // ==========================================
 
-        // --- TRANSLATION & NAVIGATION ---
-        function T(key) { return translations[currentLanguage][key] || translations['en'][key]; }
-        function Q(key) { return questions[currentLanguage][key] || questions['en'][key]; }
-
-        function setLanguage(lang) {
-            currentLanguage = lang;
-            render();
-        }
-
-        // --- CORE RENDER FUNCTION ---
         function render() {
-            const db = getDb();
-            let content = '';
-            
-            const langSwitcher = `<div class="flex justify-end space-x-2 mb-4">
-                <button onclick="setLanguage('en')" class="lang-btn ${currentLanguage === 'en' ? 'active' : ''}" aria-label="Switch to English">English</button>
-                <button onclick="setLanguage('hi')" class="lang-btn ${currentLanguage === 'hi' ? 'active' : ''}" aria-label="Switch to Hindi">हिन्दी</button>
-                <button onclick="setLanguage('mr')" class="lang-btn ${currentLanguage === 'mr' ? 'active' : ''}" aria-label="Switch to Marathi">मराठी</button>
-            </div>`;
-
             const hash = window.location.hash.substring(1);
+            let content = '';
 
-            if (hash.startsWith('report')) {
-                content = reportPageHTML();
-            } else if (hash === 'assessment') {
-                content = assessmentPageHTML();
-            } else if (hash.startsWith('shared')) {
-                content = sharedReportPageHTML();
+            // Handle navigation routing based on permissions
+            if (currentRole === "asha") {
+                // ASHA workers are locked to CAT assessments and elder support directories
+                if (hash === 'resources') {
+                    content = renderResources();
+                } else {
+                    content = renderCATWizard();
+                }
+            } else {
+                if (hash.startsWith('dashboard')) {
+                    content = renderDashboard();
+                } else if (hash === 'assessment') {
+                    content = renderCATWizard();
+                } else if (hash === 'admin' && currentRole === "admin") {
+                    content = renderAdminPanel();
+                } else if (hash === 'planner') {
+                    content = renderPlanner();
+                } else if (hash === 'resources') {
+                    content = renderResources();
+                } else {
+                    content = renderRoster();
+                }
             }
-            else {
-                content = homePageHTML();
-            }
-            
-            appContainer.innerHTML = langSwitcher + content;
 
-            if (hash.startsWith('report')) initReportLogic();
-            else if (hash === 'assessment') initAssessmentLogic();
-            else if (hash.startsWith('shared')) initSharedReportLogic();
-            else initHomeLogic();
-            
+            document.getElementById('app').innerHTML = content;
+            renderMobileNav();
             feather.replace();
-        }
-
-        // --- PAGE HTML & LOGIC ---
-
-        // HOME / DASHBOARD
-        function homePageHTML() {
-            const db = getDb();
-            const hasCGA = !!db.cga;
-            return `
-                <div class="bg-white p-8 rounded-xl shadow-lg text-center">
-                    <h1 class="text-3xl font-bold">${T('homeTitle')}</h1>
-                    <p class="mt-4 max-w-2xl mx-auto text-slate-600">${T('homeDesc')}</p>
-                    <div id="dashboard-content" class="mt-8"></div>
-                    <div class="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
-                        <button onclick="window.location.hash='assessment'" class="w-full md:w-auto bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-blue-700">
-                            ${hasCGA ? T('takeWeekly') : T('startFullAssessment')}
-                        </button>
-                         <button onclick="resetDb()" class="w-full md:w-auto bg-red-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-red-600">
-                            ${T('startOver')}
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function initHomeLogic() {
-            const db = getDb();
-            const container = document.getElementById('dashboard-content');
-            if (!db.cga) {
-                container.innerHTML = `<p class="text-slate-500 p-4 bg-slate-50 rounded-lg">${T('homeNoData')}</p>`;
-                return;
-            }
-
-            const cgaScore = calculateCgaScore(db.cga);
-            const level = getNeedsLevel(cgaScore);
-
-            container.innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                    <div class="text-center p-6 rounded-lg bg-slate-50">
-                        <h3 class="text-lg font-semibold text-slate-700">${T('patientNeedsSummary')}</h3>
-                        <p class="text-6xl font-bold my-2 ${level.color}">${cgaScore}</p>
-                        <p class="font-semibold ${level.color}">${level.label}</p>
-                    </div>
-                    <div class="bg-slate-50 p-4 rounded-lg">
-                         <h3 class="text-lg font-semibold text-slate-700 text-center mb-2">${T('caregiverStrainHistory')}</h3>
-                        ${db.burdenScores.length > 0 ? '<canvas id="history-chart"></canvas>' : `<p class="text-sm text-slate-500 text-center py-8">No weekly check-ins yet.</p>`}
-                    </div>
-                </div>
-            `;
-            if(db.burdenScores.length > 0) {
-                renderHistoryChart('history-chart', db.burdenScores, db.cga.dischargeDate);
-            }
-        }
-        
-        // ASSESSMENT
-        function assessmentPageHTML() {
-            const db = getDb();
-            const showCGA = !db.cga;
-            return `
-                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
-                    <h2 class="text-2xl font-bold text-center">${T('assessmentTitle')}</h2>
-                    <form id="care-gauge-form" class="mt-8">
-                        <div id="cga-section" class="${showCGA ? 'block' : 'hidden'}">
-                            <h3 class="form-section-title"><i data-feather="clipboard"></i>${T('cgaTitle')}</h3>
-                            <p class="info-box">${T('cgaDesc')}</p>
-                            <div class="space-y-6">
-                                <div><label for="discharge-date" class="block text-sm font-medium text-slate-700">${T('dischargeDate')}</label><input type="date" id="discharge-date" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"></div>
-                                <h4 class="font-semibold pt-4">${T('mobilityFalls')}</h4>
-                                <div><label for="cga-falls" class="block text-sm font-medium text-slate-700">${Q('falls')}</label><select id="cga-falls" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                                <div><label for="cga-chairStand" class="block text-sm font-medium text-slate-700">${Q('chairStand')}</label><select id="cga-chairStand" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                                <h4 class="font-semibold pt-4">${T('nutritionHealth')}</h4>
-                                <div><label for="cga-nutrition" class="block text-sm font-medium text-slate-700">${Q('nutrition')}</label><select id="cga-nutrition" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                                <div><label for="cga-incontinence" class="block text-sm font-medium text-slate-700">${Q('incontinence')}</label><select id="cga-incontinence" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                                <h4 class="font-semibold pt-4">${T('cogMood')}</h4>
-                                <div><label for="cga-cognition" class="block text-sm font-medium text-slate-700">${Q('cognition')}</label><select id="cga-cognition" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                                <div><label for="cga-mood" class="block text-sm font-medium text-slate-700">${Q('mood')}</label><select id="cga-mood" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                                <h4 class="font-semibold pt-4">${T('medsEnv')}</h4>
-                                <div><label for="cga-medsCount" class="block text-sm font-medium text-slate-700">${Q('medsCount')}</label><input type="number" id="cga-medsCount" value="4" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"></div>
-                                <div><label for="cga-environment" class="block text-sm font-medium text-slate-700">${Q('environment')}</label><select id="cga-environment" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
-                            </div>
-                        </div>
-                        <div class="mt-8">
-                            <h3 class="form-section-title"><i data-feather="heart"></i>${T('weeklyTitle')}</h3>
-                            <p class="info-box">${T('weeklyDesc')}</p>
-                            <div class="space-y-4">
-                                ${Array.from({length: 12}, (_, i) => `<div class="p-4 bg-slate-50 rounded-lg"><label for="zbi-${i+1}" class="block text-sm font-medium text-slate-800">${i+1}) ${Q('zbi'+(i+1))}</label><select id="zbi-${i+1}" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm"><option value="0">Never</option><option value="1">Rarely</option><option value="2" selected>Sometimes</option><option value="3">Frequently</option><option value="4">Nearly Always</option></select></div>`).join('')}
-                            </div>
-                        </div>
-                        <div class="flex justify-end mt-8">
-                            <button type="submit" class="bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-green-700">${T('submit')}</button>
-                        </div>
-                    </form>
-                </div>
-            `;
-        }
-
-        function initAssessmentLogic() {
-            document.getElementById('care-gauge-form').addEventListener('submit', (event) => {
-                event.preventDefault();
-                const db = getDb();
-                
-                if (!db.cga) {
-                    db.cga = {
-                        dischargeDate: document.getElementById('discharge-date').value,
-                        falls: document.getElementById('cga-falls').value, chairStand: document.getElementById('cga-chairStand').value,
-                        nutrition: document.getElementById('cga-nutrition').value, incontinence: document.getElementById('cga-incontinence').value,
-                        cognition: document.getElementById('cga-cognition').value, mood: document.getElementById('cga-mood').value,
-                        medsCount: document.getElementById('cga-medsCount').value, environment: document.getElementById('cga-environment').value,
-                        emergencyPlan: {}
-                    };
-                }
-
-                let score = 0;
-                for (let i = 1; i <= 12; i++) {
-                    score += parseInt(document.getElementById(`zbi-${i}`).value);
-                }
-                const newEntry = { date: new Date().toISOString(), score: score };
-                db.burdenScores.push(newEntry);
-                
-                saveDb(db);
-                window.location.hash = `report?t=${newEntry.date}`;
-            });
-        }
-
-        // REPORT
-        function reportPageHTML() {
-            return `
-                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
-                    <div class="text-center"><h2 class="text-3xl font-bold">${T('reportTitle')}</h2><p class="text-slate-500 mt-1">${T('reportSubtitle')}</p><p class="text-xs text-red-600 mt-2 font-semibold">${T('disclaimer')}</p></div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-                        <div id="needs-score-section" class="p-6 rounded-lg text-center border"></div>
-                        <div id="burden-score-section" class="p-6 rounded-lg text-center border"></div>
-                    </div>
-                    <div class="my-8"><h3 class="text-xl font-semibold text-center mb-4">${T('careGapTitle')}</h3><div class="bg-slate-50 p-4 rounded-lg"><canvas id="care-gap-chart"></canvas></div><p class="text-xs text-center text-slate-500 mt-2">${T('careGapDesc')}</p></div>
-                    <div class="my-8"><h3 class="text-xl font-semibold text-center mb-4">${T('strainTrendTitle')}</h3><div class="bg-slate-50 p-4 rounded-lg"><canvas id="report-history-chart"></canvas></div><p class="text-xs text-center text-slate-500 mt-2">${T('strainTrendDesc')}</p></div>
-                    <div class="my-8"><h3 class="text-xl font-semibold text-center mb-4">${T('respiteTitle')}</h3><div id="respite-plan" class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg text-blue-800"></div></div>
-                    <div class="my-8"><h3 class="text-xl font-semibold text-center mb-4">${T('recommendationsTitle')}</h3><div id="action-plan" class="space-y-4"></div></div>
-                    <div class="my-8 text-center space-y-4 md:space-y-0 md:space-x-4">
-                        <button onclick="openEmergencyPlanModal()" class="bg-amber-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-amber-600"><i data-feather="file-text" class="inline-block mr-2 h-4 w-4"></i>${T('createEmergencyPlan')}</button>
-                        <button onclick="shareReport()" class="bg-teal-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-teal-600"><i data-feather="share-2" class="inline-block mr-2 h-4 w-4"></i>${T('shareReport')}</button>
-                    </div>
-                    <div class="text-center mt-12"><button onclick="window.location.hash=''" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700">Back to Dashboard</button></div>
-                </div>
-            `;
-        }
-
-        function initReportLogic() {
-            const db = getDb();
-            if (db.burdenScores.length === 0) { window.location.hash = ''; return; }
             
-            const cgaScore = calculateCgaScore(db.cga);
-            const latestBurden = db.burdenScores[db.burdenScores.length - 1];
-            const previousBurden = db.burdenScores.length > 1 ? db.burdenScores[db.burdenScores.length - 2] : null;
-
-            displayPatientNeeds(cgaScore);
-            displayCaregiverBurden(latestBurden.score);
-            displayCareGapChart(cgaScore, latestBurden.score);
-            renderHistoryChart('report-history-chart', db.burdenScores, db.cga.dischargeDate);
-            displayRespitePlan(latestBurden.score);
-            displayActionPlan(db.cga, latestBurden, previousBurden);
+            // Post-rendering script hooks
+            if (hash.startsWith('dashboard')) {
+                initDashboardCharts();
+            }
+            updateConnectionBadge();
         }
 
-        function calculateCgaScore(cgaData) {
-            let score = 0;
-            if (cgaData.falls === 'yes') score += 20; if (cgaData.chairStand === 'yes') score += 15;
-            if (cgaData.nutrition === 'yes') score += 15; if (cgaData.incontinence === 'yes') score += 10;
-            if (cgaData.cognition === 'yes') score += 20; if (cgaData.mood === 'yes') score += 10;
-            if (parseInt(cgaData.medsCount) >= 5) score += 5; if (cgaData.environment === 'yes') score += 5;
-            return Math.min(100, score);
+        function changeRole(role) {
+            currentRole = role;
+            if (role === "asha") {
+                window.location.hash = "assessment";
+            } else {
+                window.location.hash = "";
+            }
+            render();
         }
 
-        function getNeedsLevel(score) {
-            if (score < 30) return { label: T('low'), color: 'text-green-600' };
-            if (score < 60) return { label: T('moderate'), color: 'text-yellow-600' };
-            return { label: T('high'), color: 'text-red-600' };
-        }
-        
-        function getBurdenLevel(score) {
-            if (score <= 10) return { label: T('low'), color: 'text-green-600' };
-            if (score <= 20) return { label: T('moderate'), color: 'text-yellow-600' };
-            return { label: T('high'), color: 'text-red-600' };
-        }
-
-        function displayPatientNeeds(score) {
-            const container = document.getElementById('needs-score-section');
-            const level = getNeedsLevel(score);
-            container.innerHTML = `<h3 class="text-lg font-semibold text-slate-700">${T('patientNeedsScore')}</h3><p class="text-7xl font-bold my-2 ${level.color}">${score}</p><p class="font-semibold ${level.color}">${level.label}</p><p class="text-xs text-slate-500 mt-1">${T('patientNeedsDesc')}</p>`;
-        }
-        
-        function displayCaregiverBurden(score) {
-            const container = document.getElementById('burden-score-section');
-            const level = getBurdenLevel(score);
-            container.innerHTML = `<h3 class="text-lg font-semibold text-slate-700">${T('caregiverBurdenScore')}</h3><p class="text-7xl font-bold my-2 ${level.color}">${score}</p><p class="font-semibold ${level.color}">${level.label}</p><p class="text-xs text-slate-500 mt-1">${T('caregiverBurdenDesc')}</p>`;
-        }
-
-        function displayCareGapChart(needsScore, burdenScore) {
-            const ctx = document.getElementById('care-gap-chart').getContext('2d');
-            const normalizedBurden = (burdenScore / 48) * 100;
-            new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: [T('patientNeedsScore'), T('caregiverBurdenScore')],
-                    datasets: [{
-                        label: 'Score', data: [needsScore, normalizedBurden],
-                        backgroundColor: ['rgba(59, 130, 246, 0.6)', 'rgba(239, 68, 68, 0.6)'],
-                        borderColor: ['rgba(59, 130, 246, 1)', 'rgba(239, 68, 68, 1)'],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    scales: { x: { beginAtZero: true, max: 100 } },
-                    plugins: { legend: { display: false } }
-                }
-            });
+        function renderMobileNav() {
+            const nav = document.getElementById("mobile-nav");
+            const hash = window.location.hash.substring(1);
+            
+            let html = '';
+            if (currentRole === "asha") {
+                html = `
+                    <button onclick="window.location.hash='assessment'" class="flex flex-col items-center ${hash === 'assessment' || hash === '' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}">
+                        <i data-feather="clipboard" class="w-5 h-5"></i>
+                        <span class="text-[9px] mt-1 font-bold">Survey Wizard</span>
+                    </button>
+                    <button onclick="window.location.hash='resources'" class="flex flex-col items-center ${hash === 'resources' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}">
+                        <i data-feather="map-pin" class="w-5 h-5"></i>
+                        <span class="text-[9px] mt-1 font-bold">Resources</span>
+                    </button>
+                `;
+            } else {
+                html = `
+                    <button onclick="window.location.hash=''" class="flex flex-col items-center ${hash === '' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}">
+                        <i data-feather="users" class="w-5 h-5"></i>
+                        <span class="text-[9px] mt-1 font-bold">Roster</span>
+                    </button>
+                    <button onclick="window.location.hash='assessment'" class="flex flex-col items-center ${hash === 'assessment' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}">
+                        <i data-feather="plus-circle" class="w-5 h-5"></i>
+                        <span class="text-[9px] mt-1 font-bold">Add Assessment</span>
+                    </button>
+                    <button onclick="window.location.hash='planner'" class="flex flex-col items-center ${hash === 'planner' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}">
+                        <i data-feather="calendar" class="w-5 h-5"></i>
+                        <span class="text-[9px] mt-1 font-bold">Planner</span>
+                    </button>
+                    <button onclick="window.location.hash='resources'" class="flex flex-col items-center ${hash === 'resources' ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}">
+                        <i data-feather="map-pin" class="w-5 h-5"></i>
+                        <span class="text-[9px] mt-1 font-bold">Resources</span>
+                    </button>
+                `;
+            }
+            nav.innerHTML = html;
         }
 
-        function renderHistoryChart(canvasId, scores, dischargeDate) {
-            const ctx = document.getElementById(canvasId)?.getContext('2d');
-            if (!ctx) return;
+        // ==========================================
+        // 4. SCREEN 1: Patient Roster List View
+        // ==========================================
+
+        function renderRoster() {
+            // Apply sorting & filtering
+            let patients = Object.values(MOCK_PATIENTS);
+            
+            // Search filter
+            if (rosterFilters.search) {
+                const searchLower = rosterFilters.search.toLowerCase();
+                patients = patients.filter(p => p.name.toLowerCase().includes(searchLower) || p.mrn.toLowerCase().includes(searchLower));
+            }
+            
+            // Zone filter
+            if (rosterFilters.zone !== "all") {
+                patients = patients.filter(p => p.zone === rosterFilters.zone);
+            }
+            
+            // Trend filter
+            if (rosterFilters.trend !== "all") {
+                patients = patients.filter(p => p.trend === rosterFilters.trend);
+            }
+            
+            // Overdue filter
+            if (rosterFilters.overdue) {
+                patients = patients.filter(p => p.overdue);
+            }
+
+            return `
+                <div class="space-y-6">
+                    <!-- Title Bar -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-3xl font-extrabold tracking-tight font-display">Pune Patient Roster</h2>
+                            <p class="text-slate-500 text-sm mt-0.5">Geriatric clinic list of active family caregiver dyads.</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span id="connection-badge"></span>
+                            <button onclick="window.location.hash='assessment'" class="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl shadow-md flex items-center hover:scale-[1.02] transition-transform duration-200">
+                                <i data-feather="plus" class="w-4 h-4 mr-1.5"></i> New Assessment
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Control Panel -->
+                    <div class="glass-panel p-4 rounded-2xl border border-slate-200/50 dark:border-slate-800/50 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Search Patient / MRN</label>
+                            <input type="text" value="${rosterFilters.search}" oninput="setRosterFilter('search', this.value)" placeholder="Search..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Filter by Zone</label>
+                            <select onchange="setRosterFilter('zone', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none cursor-pointer">
+                                <option value="all" ${rosterFilters.zone === 'all' ? 'selected' : ''}>All Zones</option>
+                                <option value="red" ${rosterFilters.zone === 'red' ? 'selected' : ''}>Red (Burnout Crisis)</option>
+                                <option value="amber" ${rosterFilters.zone === 'amber' ? 'selected' : ''}>Amber (Vulnerable)</option>
+                                <option value="green" ${rosterFilters.zone === 'green' ? 'selected' : ''}>Green (Healthy)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Filter by Trend</label>
+                            <select onchange="setRosterFilter('trend', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none cursor-pointer">
+                                <option value="all" ${rosterFilters.trend === 'all' ? 'selected' : ''}>All Trends</option>
+                                <option value="widening" ${rosterFilters.trend === 'widening' ? 'selected' : ''}>Widening (Increasing Gap)</option>
+                                <option value="closing" ${rosterFilters.trend === 'closing' ? 'selected' : ''}>Closing (Recovering)</option>
+                                <option value="stable" ${rosterFilters.trend === 'stable' ? 'selected' : ''}>Stable</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-2 pt-4">
+                            <input type="checkbox" id="overdue-chk" ${rosterFilters.overdue ? 'checked' : ''} onchange="setRosterFilter('overdue', this.checked)" class="w-4 h-4 rounded text-teal-600 border-slate-350 focus:ring-teal-500">
+                            <label for="overdue-chk" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Overdue Reassessment Only</label>
+                        </div>
+                    </div>
+
+                    <!-- Roster List Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${patients.map(p => {
+                            const latestDate = p.trajectory[p.trajectory.length - 1].date;
+                            const zoneColors = {
+                                red: { bg: "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/35", text: "text-rose-600 dark:text-rose-400" },
+                                amber: { bg: "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/35", text: "text-amber-600 dark:text-amber-400" },
+                                green: { bg: "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/35", text: "text-emerald-600 dark:text-emerald-400" }
+                            };
+                            const c = zoneColors[p.zone] || zoneColors.green;
+                            const primaryCg = p.caregivers.find(cg => cg.is_primary) || { name: "None", relationship: "Unassigned" };
+
+                            return `
+                                <div onclick="openPatientDashboard('${p.id}')" class="glass-panel p-5 rounded-3xl shadow-sm border border-slate-200/50 dark:border-slate-800/50 cursor-pointer hover:scale-[1.02] transition-transform duration-250 flex flex-col justify-between space-y-4">
+                                    <div class="space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[10px] font-bold text-slate-450 uppercase font-display tracking-widest">${p.mrn}</span>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.bg} ${c.text}">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-current mr-1.5"></span>
+                                                ${p.zone.toUpperCase()} ZONE
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-xl font-bold text-slate-900 dark:text-white leading-tight font-display">${p.name}</h3>
+                                            <p class="text-xs text-slate-500 mt-0.5">Age ${p.age} • Primary: ${primaryCg.name} (${primaryCg.relationship})</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3 text-center">
+                                        <div class="p-2 bg-slate-50 dark:bg-slate-900/30 rounded-xl">
+                                            <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Overall Gap</p>
+                                            <p class="text-md font-extrabold mt-0.5 ${p.overall_gap > 0 ? 'text-rose-600' : 'text-emerald-600'}">${p.overall_gap > 0 ? '+' : ''}${p.overall_gap}</p>
+                                        </div>
+                                        <div class="p-2 bg-slate-50 dark:bg-slate-900/30 rounded-xl">
+                                            <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Trend</p>
+                                            <p class="text-xs font-bold mt-1 text-slate-700 dark:text-slate-300 capitalize flex items-center justify-center">
+                                                <i data-feather="${p.trend === 'widening' ? 'trending-up' : p.trend === 'closing' ? 'trending-down' : 'minus'}" class="w-3.5 h-3.5 mr-1 text-slate-450"></i>
+                                                ${p.trend}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    ${p.overdue ? `
+                                        <div class="flex items-center text-[10px] text-rose-500 font-bold bg-rose-50/50 dark:bg-rose-950/10 p-2 rounded-xl border border-rose-500/10">
+                                            <i data-feather="alert-circle" class="w-3.5 h-3.5 mr-1.5"></i>
+                                            OVERDUE REASSESSMENT (Last check: ${new Date(latestDate).toLocaleDateString()})
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setRosterFilter(key, value) {
+            rosterFilters[key] = value;
+            render();
+        }
+
+        function openPatientDashboard(id) {
+            activePatientId = id;
+            window.location.hash = `dashboard?patientId=${id}`;
+        }
+
+        // ==========================================
+        // 5. SCREEN 2: Patient Clinician Dashboard
+        // ==========================================
+
+        function renderDashboard() {
+            const p = MOCK_PATIENTS[activePatientId] || MOCK_PATIENTS.p1;
+            const primaryCg = p.caregivers.find(cg => cg.is_primary) || { name: "None", relationship: "Unassigned", capacity: 50 };
+
+            // Dynamic Intervention list derivation based on RED domains
+            const hasRedPhysical = p.red_domains.includes("physical");
+            const hasRedSafety = p.red_domains.includes("safety");
+            const hasRedPsychosocial = p.red_domains.includes("psychosocial");
+
+            return `
+                <div class="space-y-8">
+                    <!-- Title Header -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <button onclick="window.location.hash=''" class="text-xs text-teal-600 dark:text-teal-400 font-bold flex items-center hover:underline mb-1">
+                                <i data-feather="arrow-left" class="w-3 h-3 mr-1"></i> Back to Patient Roster
+                            </button>
+                            <h2 class="text-3xl font-extrabold tracking-tight font-display">${p.name} <span class="text-slate-400 font-medium text-lg">(${p.mrn})</span></h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Primary caregiver support system check-in panel.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.location.hash='assessment'" class="px-4 py-2 border border-slate-200 dark:border-slate-800 text-xs font-bold rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center">
+                                <i data-feather="activity" class="mr-1.5 w-3.5 h-3.5"></i> Run Assessment
+                            </button>
+                            <button onclick="window.location.hash='planner'" class="px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-xl hover:bg-teal-700 transition-colors flex items-center">
+                                <i data-feather="calendar" class="mr-1.5 w-3.5 h-3.5"></i> Manage Planner
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Left Panel: Headline Gauge & Diverging Bars -->
+                        <div class="space-y-6 lg:col-span-2">
+                            <!-- Headline Gauge Widget -->
+                            <div class="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                                <div class="text-center md:border-r border-slate-150 dark:border-slate-800 py-2">
+                                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Overall Gap Index</h4>
+                                    <p class="text-5xl font-extrabold tracking-tight mt-2 ${p.overall_gap > 0 ? 'text-rose-500' : 'text-emerald-500'} font-display">${p.overall_gap > 0 ? '+' : ''}${p.overall_gap}</p>
+                                    <span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full mt-2 bg-slate-100 dark:bg-slate-800">
+                                        <span class="w-1 h-1 rounded-full bg-current mr-1.5"></span>
+                                        ${p.zone.toUpperCase()} ZONE
+                                    </span>
+                                </div>
+                                <div class="col-span-2 text-center md:text-left space-y-2">
+                                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-350 flex items-center">
+                                        <i data-feather="${p.trend === 'widening' ? 'trending-up' : 'trending-down'}" class="w-4 h-4 mr-2 ${p.trend === 'widening' ? 'text-rose-500' : 'text-emerald-500'}"></i>
+                                        Trajectory: ${p.trend.toUpperCase()}
+                                    </h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">
+                                        ${p.trend === 'widening' 
+                                            ? 'WARNING: The care gap has expanded by logits over the last 30 days. Caregiver strain is decoupling from care needs. High risk of decompensation.'
+                                            : 'REASSURED: The care gap is shrinking. Caregiver capacity is aligning with patient demands.'
+                                        }
+                                    </p>
+                                    <div class="text-[10px] text-slate-400">
+                                        Stamped: eng_v${CONFIG_VERSIONS.engine_version} • cal_v${CONFIG_VERSIONS.calibration_version} • w_v${CONFIG_VERSIONS.weights_version}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Diverging Axis Bars (Dynamic IA) -->
+                            <div class="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-4">
+                                <h3 class="text-lg font-bold font-display">Diverging Domain Calibrations</h3>
+                                <div class="space-y-4 pt-2">
+                                    ${p.domain_gaps.map(d => {
+                                        const total = d.demand + d.capacity;
+                                        const demandPct = (d.demand / 100) * 100;
+                                        const capPct = (d.capacity / 100) * 100;
+                                        const colors = {
+                                            red: "bg-rose-500",
+                                            amber: "bg-amber-500",
+                                            green: "bg-emerald-500"
+                                        };
+                                        const bColor = colors[d.zone] || colors.green;
+
+                                        return `
+                                            <div class="space-y-1">
+                                                <div class="flex justify-between text-xs font-semibold">
+                                                    <span class="capitalize text-slate-700 dark:text-slate-300 font-display">${d.key.replace('_', ' ')}</span>
+                                                    <span class="font-bold flex items-center">
+                                                        <span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 mr-2 text-slate-450 font-bold">${d.method}</span>
+                                                        Gap: ${d.gap > 0 ? '+' : ''}${d.gap}
+                                                    </span>
+                                                </div>
+                                                <div class="h-3 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                                                    <!-- Demand (Aligned Left) -->
+                                                    <div class="h-full bg-teal-500 opacity-80" style="width: ${demandPct/2}%"></div>
+                                                    <!-- Gap Section -->
+                                                    <div class="h-full ${bColor}" style="width: ${Math.abs(d.gap)/2}%"></div>
+                                                    <!-- Capacity (Aligned Right) -->
+                                                    <div class="h-full bg-indigo-500 opacity-60" style="width: ${capPct/2}%"></div>
+                                                </div>
+                                                <div class="flex justify-between text-[9px] text-slate-400 font-bold">
+                                                    <span>Patient Demand: ${d.demand}</span>
+                                                    <span>Caregiver Capacity: ${d.capacity}</span>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Caregiver Network / Reserve & Interventions -->
+                        <div class="space-y-6">
+                            <!-- Caregiver / Household Reserve network -->
+                            <div class="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-4">
+                                <h3 class="text-lg font-bold font-display">Caregiver Reserve Network</h3>
+                                <div class="p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-900/50 rounded-2xl flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[9px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">Network Reserve Index</p>
+                                        <p class="text-xl font-extrabold mt-0.5 text-emerald-700 dark:text-emerald-400">75% (Medium Buffer)</p>
+                                    </div>
+                                    <i data-feather="shield" class="w-8 h-8 text-emerald-500"></i>
+                                </div>
+
+                                <div class="space-y-3">
+                                    ${p.caregivers.map(cg => `
+                                        <div class="p-3 bg-slate-50 dark:bg-slate-900/30 rounded-xl flex items-center justify-between border border-slate-100 dark:border-slate-800">
+                                            <div>
+                                                <p class="text-xs font-bold">${cg.name} ${cg.is_primary ? '⭐' : ''}</p>
+                                                <p class="text-[10px] text-slate-400 mt-0.5">${cg.relationship}</p>
+                                            </div>
+                                            <span class="text-xs font-bold text-indigo-500">${cg.capacity}% Cap</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Intervention Logs Panel (Dynamic Actions) -->
+                            <div class="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-4">
+                                <h3 class="text-lg font-bold font-display">Intervention Recommendations</h3>
+                                <div class="space-y-3" id="intervention-list">
+                                    ${hasRedPhysical ? `
+                                        <div class="p-3 bg-rose-50/50 dark:bg-rose-950/10 border border-rose-200/40 dark:border-rose-900/20 rounded-2xl space-y-2">
+                                            <div class="flex items-center space-x-2">
+                                                <i data-feather="alert-triangle" class="w-4 h-4 text-rose-500"></i>
+                                                <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">ADL Safety Hazard Alert</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Arrange physiotherapist home visit for transferring tutorials.</p>
+                                            <button onclick="logIntervention('ADL Safety Home Checklogged')" class="text-[10px] font-bold text-teal-600 dark:text-teal-400 hover:underline">Accept & Log Action</button>
+                                        </div>
+                                    ` : ''}
+
+                                    ${hasRedSafety ? `
+                                        <div class="p-3 bg-rose-50/50 dark:bg-rose-950/10 border border-rose-200/40 dark:border-rose-900/20 rounded-2xl space-y-2">
+                                            <div class="flex items-center space-x-2">
+                                                <i data-feather="shield-off" class="w-4 h-4 text-rose-500"></i>
+                                                <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">Unmet Supervision Warning</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Trigger ASHA check-in for fall risks monitoring.</p>
+                                            <button onclick="logIntervention('ASHA Supervisor log')" class="text-[10px] font-bold text-teal-600 dark:text-teal-400 hover:underline">Accept & Log Action</button>
+                                        </div>
+                                    ` : ''}
+
+                                    ${hasRedPsychosocial ? `
+                                        <div class="p-3 bg-rose-50/50 dark:bg-rose-950/10 border border-rose-200/40 dark:border-rose-900/20 rounded-2xl space-y-2">
+                                            <div class="flex items-center space-x-2">
+                                                <i data-feather="heart" class="w-4 h-4 text-rose-500"></i>
+                                                <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">Depression / Burnout Risk</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Route caregiver to local respite service (Silver Linings Pune).</p>
+                                            <button onclick="logIntervention('Respite Service Referral logged')" class="text-[10px] font-bold text-teal-600 dark:text-teal-400 hover:underline">Accept & Log Action</button>
+                                        </div>
+                                    ` : ''}
+
+                                    ${!hasRedPhysical && !hasRedSafety && !hasRedPsychosocial ? `
+                                        <p class="text-xs text-slate-500 py-4 text-center">No active red domain alerts. Dyad is stable.</p>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Longitudinal Trajectory Strip Chart -->
+                        <div class="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 lg:col-span-3">
+                            <h3 class="text-lg font-bold font-display mb-4">Longitudinal Trajectory Strip</h3>
+                            <div class="relative h-64">
+                                <canvas id="dashboard-trajectory-chart" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        function initDashboardCharts() {
+            const p = MOCK_PATIENTS[activePatientId] || MOCK_PATIENTS.p1;
+            const canvas = document.getElementById("dashboard-trajectory-chart");
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(20, 184, 166, 0.3)');
+            gradient.addColorStop(1, 'rgba(20, 184, 166, 0)');
+
             new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: scores.map(s => new Date(s.date)),
+                    labels: p.trajectory.map(t => t.date),
                     datasets: [{
-                        label: 'Burden Score', data: scores.map(s => s.score),
-                        borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        fill: true, tension: 0.1
+                        label: 'Overall Gap Index',
+                        data: p.trajectory.map(t => t.score),
+                        borderColor: '#0d9488',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.2,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#0d9488',
+                        pointBorderColor: '#ffffff',
+                        pointHoverRadius: 6,
+                        pointRadius: 4
                     }]
                 },
                 options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
                     scales: {
-                        y: { beginAtZero: true, max: 48 },
-                        x: { type: 'time', time: { unit: 'week' }, title: { display: !!dischargeDate, text: dischargeDate ? `Weeks Since Discharge (${new Date(dischargeDate).toLocaleDateString()})` : '' } }
+                        y: { 
+                            title: { display: true, text: 'Gap index (scaled logits)', color: '#94a3b8' },
+                            grid: { color: 'rgba(100,116,139,0.06)' } 
+                        },
+                        x: { 
+                            grid: { display: false } 
+                        }
                     },
                     plugins: { legend: { display: false } }
                 }
             });
         }
-        
-        function displayRespitePlan(burdenScore) {
-            const container = document.getElementById('respite-plan');
-            let planText = '';
-            if (burdenScore <= 10) planText = T('recStable');
-            else if (burdenScore <= 20) planText = T('recSlightIncrease');
-            else planText = T('recHighAndStable');
-            container.innerHTML = `<p>${planText}</p>`;
+
+        function logIntervention(action) {
+            alert(`Logged: "${action}" added to subject audit record.`);
+            auditLog.push({
+                timestamp: new Date().toISOString(),
+                role: currentRole,
+                action: `Authorized Intervention: ${action} for Patient ${activePatientId}`
+            });
         }
 
-        function createRecommendationCard(icon, title, text, services = [], links = []) {
-            let servicesHTML = '';
-            if (services.length > 0) {
-                servicesHTML += `<h4 class="text-md font-semibold mt-4 mb-2 text-slate-700">${T('localTitle')}:</h4><ul class="text-sm space-y-2">`;
-                services.forEach(s => { servicesHTML += `<li class="p-2 bg-slate-200 rounded-md"><strong>${s.name}</strong> (${s.area})<br>Contact: <a href="tel:${s.contact}" class="font-semibold text-blue-600">${s.contact}</a></li>`; });
-                servicesHTML += '</ul>';
-            }
-            if (links.length > 0) {
-                 servicesHTML += `<h4 class="text-md font-semibold mt-4 mb-2 text-slate-700">${T('nationalTitle')}:</h4><ul class="text-sm space-y-2">`;
-                links.forEach(l => { servicesHTML += `<li class="p-2 bg-slate-200 rounded-md"><strong>${l.name}</strong><br><a href="${l.url}" target="_blank" class="font-semibold text-blue-600 hover:underline">Visit Website <i data-feather="external-link" class="inline-block h-3 w-3"></i></a></li>`; });
-                servicesHTML += '</ul>';
-            }
-            return `<div class="p-4 bg-slate-50 rounded-lg"><div class="flex items-center"><i data-feather="${icon}" class="w-6 h-6 text-blue-600 mr-3"></i><h4 class="font-bold text-lg text-slate-900">${title}</h4></div><p class="text-sm text-slate-600 mt-2">${text}</p>${servicesHTML}</div>`;
-        }
-        
-        function displayActionPlan(cgaData, latestBurden, previousBurden) {
-            const container = document.getElementById('action-plan');
-            let recommendations = '';
+        // ==========================================
+        // 6. SCREEN 3: CAT Adaptive Assessment Wizard
+        // ==========================================
 
-            let dynamicRecKey = 'recStable';
-            if (previousBurden) {
-                const diff = latestBurden.score - previousBurden.score;
-                if (diff >= 5) dynamicRecKey = 'recBreakpoint';
-                else if (latestBurden.score > 20 && previousBurden.score > 20) dynamicRecKey = 'recHighAndStable';
-                else if (diff > 2) dynamicRecKey = 'recSlightIncrease';
-            } else if (latestBurden.score > 20) {
-                dynamicRecKey = 'recHighAndStable';
-            }
-            recommendations += createRecommendationCard('trending-up', 'Based on Your Weekly Trend', T(dynamicRecKey), dynamicRecKey !== 'recStable' ? puneServices.counseling.concat(puneServices.respiteCare) : [], [nationalResources.helpage]);
-
-            if (cgaData.falls === 'yes' || cgaData.chairStand === 'yes') {
-                recommendations += createRecommendationCard('alert-triangle', 'Guidance on Mobility & Falls', 'The initial assessment showed a high risk of falls. This requires a professional evaluation. Discuss a referral to a geriatrician or physiotherapist.', [puneServices.geriatricians[0]]);
-            }
-            if (cgaData.cognition === 'yes' || cgaData.mood === 'yes') {
-                recommendations += createRecommendationCard('brain', 'Guidance on Cognitive & Mood Health', 'The initial assessment noted memory or mood issues. This is a significant factor in caregiving. Specialized support can help both you and the patient.', [puneServices.counseling[0]], [nationalResources.ardsi]);
+        function renderCATWizard() {
+            // Check if assessment shell initialized
+            if (!catState.assessmentId) {
+                return renderCATShell();
             }
 
-            container.innerHTML = recommendations;
-            feather.replace();
-        }
+            if (catState.status === "complete") {
+                return renderCATComplete();
+            }
 
-        // --- NEW FEATURES: Emergency Plan & Sharing ---
-        function openEmergencyPlanModal() {
-            const db = getDb();
-            const plan = db.cga.emergencyPlan || {};
-            const modal = document.getElementById('emergency-plan-modal');
-            const content = document.getElementById('modal-content');
-            content.innerHTML = `
-                <h2 class="text-2xl font-bold mb-4">${T('epTitle')}</h2>
-                <div class="space-y-4">
-                    <div><label class="block text-sm font-medium">${T('epName')}</label><input id="ep-name" type="text" class="mt-1 block w-full rounded-md border-slate-300" value="${plan.name || ''}"></div>
-                    <div><label class="block text-sm font-medium">${T('epDob')}</label><input id="ep-dob" type="date" class="mt-1 block w-full rounded-md border-slate-300" value="${plan.dob || ''}"></div>
-                    <div><label class="block text-sm font-medium">${T('epPrimaryDoctor')}</label><input id="ep-doctor" type="text" class="mt-1 block w-full rounded-md border-slate-300" value="${plan.doctor || ''}"></div>
-                    <div><label class="block text-sm font-medium">${T('epEmergencyContact')}</label><input id="ep-contact" type="text" class="mt-1 block w-full rounded-md border-slate-300" value="${plan.contact || ''}"></div>
-                    <div><label class="block text-sm font-medium">${T('epConditions')}</label><textarea id="ep-conditions" class="mt-1 block w-full rounded-md border-slate-300">${plan.conditions || ''}</textarea></div>
-                    <div><label class="block text-sm font-medium">${T('epAllergies')}</label><textarea id="ep-allergies" class="mt-1 block w-full rounded-md border-slate-300">${plan.allergies || ''}</textarea></div>
-                    <div><label class="block text-sm font-medium">${T('epMedications')}</label><textarea id="ep-meds" class="mt-1 block w-full rounded-md border-slate-300">${plan.meds || ''}</textarea></div>
-                </div>
-                <div class="mt-6 flex justify-end space-x-4">
-                    <button onclick="closeEmergencyPlanModal()" class="bg-slate-200 px-4 py-2 rounded-lg">${T('epClose')}</button>
-                    <button onclick="printEmergencyPlan()" class="bg-blue-600 text-white px-4 py-2 rounded-lg">${T('epPrint')}</button>
-                    <button onclick="saveEmergencyPlan()" class="bg-green-600 text-white px-4 py-2 rounded-lg">${T('epSave')}</button>
+            const p = MOCK_PATIENTS[activePatientId];
+            
+            // Calculate progress value: precision percentage
+            // seGap starts at ~1.414. Target is 0.45 logits.
+            // Progress = clamp((1.414 - seGap) / (1.414 - 0.45), 0, 1) * 100
+            const maxSE = 1.414;
+            const targetSE = catState.domain === "safety" ? 0.32 : 0.45;
+            const progress = Math.max(0, Math.min(100, Math.round(((maxSE - catState.seGap) / (maxSE - targetSE)) * 100)));
+
+            const activeItemText = ITEM_TEXTS[catState.currentItemId] || "Loading survey question...";
+            
+            // Check if the current item is the observed teach-back anchor (PD Exchange)
+            const isPerformanceItem = catState.currentItemId === "med_pd_sterile_capacity";
+
+            return `
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <!-- Heading -->
+                    <div class="text-center space-y-2">
+                        <span class="text-[10px] font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Active CAT Session</span>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-display">Adaptive Survey Wizard</h2>
+                        <p class="text-sm text-slate-500 capitalize">Domain: ${catState.domain} • Standard Error Gap: ${catState.seGap} logits</p>
+                    </div>
+
+                    <!-- Progress bar by precision -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold text-slate-500">
+                            <span>Domain Measurement Precision</span>
+                            <span>${progress}% Target Met</span>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full transition-all duration-350" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200/50 dark:border-slate-800/50 space-y-6">
+                        ${isPerformanceItem ? `
+                            <div class="p-3 bg-amber-50 dark:bg-amber-950/20 border-l-4 border-amber-500 rounded-r-xl text-xs text-amber-800 dark:text-amber-300">
+                                ⚠️ <strong>Teach-Back Anchor</strong>: Clinician must directly observe the caregiver performing this technical procedure.
+                            </div>
+                        ` : ''}
+
+                        <p class="text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${activeItemText}</p>
+
+                        <!-- Ordered categories options (0 to 3 scale) -->
+                        <div class="flex flex-col space-y-3">
+                            <button onclick="submitCATStep(0)" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 hover:dark:bg-slate-900 font-medium transition-colors text-sm">
+                                <span class="text-teal-600 dark:text-teal-400 font-extrabold mr-2">Level 0:</span> Independent / Fully competent
+                            </button>
+                            <button onclick="submitCATStep(1)" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 hover:dark:bg-slate-900 font-medium transition-colors text-sm">
+                                <span class="text-teal-600 dark:text-teal-400 font-extrabold mr-2">Level 1:</span> Requires mild oversight / Able with minor prompts
+                            </button>
+                            <button onclick="submitCATStep(2)" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 hover:dark:bg-slate-900 font-medium transition-colors text-sm">
+                                <span class="text-teal-600 dark:text-teal-400 font-extrabold mr-2">Level 2:</span> Requires substantial assistance / Prompted hands-on
+                            </button>
+                            <button onclick="submitCATStep(3)" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 hover:dark:bg-slate-900 font-medium transition-colors text-sm">
+                                <span class="text-teal-600 dark:text-teal-400 font-extrabold mr-2">Level 3:</span> Completely dependent / Unable to execute
+                            </button>
+                        </div>
+                    </div>
                 </div>
             `;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
         }
 
-        function closeEmergencyPlanModal() {
-            document.getElementById('emergency-plan-modal').classList.add('hidden');
-        }
+        function renderCATShell() {
+            let patients = Object.values(MOCK_PATIENTS);
+            return `
+                <div class="max-w-md mx-auto glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-6">
+                    <div class="text-center">
+                        <h2 class="text-2xl font-extrabold tracking-tight font-display">Start Care Check-in</h2>
+                        <p class="text-slate-500 text-xs mt-1">Configure the clinical assessment shell variables.</p>
+                    </div>
 
-        function saveEmergencyPlan() {
-            const db = getDb();
-            db.cga.emergencyPlan = {
-                name: document.getElementById('ep-name').value, dob: document.getElementById('ep-dob').value,
-                doctor: document.getElementById('ep-doctor').value, contact: document.getElementById('ep-contact').value,
-                conditions: document.getElementById('ep-conditions').value, allergies: document.getElementById('ep-allergies').value,
-                meds: document.getElementById('ep-meds').value
-            };
-            saveDb(db);
-            closeEmergencyPlanModal();
-        }
-
-        function printEmergencyPlan() {
-            const db = getDb();
-            const plan = db.cga.emergencyPlan || {};
-            const printContent = `
-                <div id="print-area" class="p-8">
-                    <h1 class="text-3xl font-bold mb-6 text-center">${T('epTitle')}</h1>
-                    <div class="grid grid-cols-2 gap-6 text-sm">
-                        <div><strong>${T('epName')}:</strong><p>${plan.name || ''}</p></div>
-                        <div><strong>${T('epDob')}:</strong><p>${plan.dob || ''}</p></div>
-                        <div><strong>${T('epPrimaryDoctor')}:</strong><p>${plan.doctor || ''}</p></div>
-                        <div><strong>${T('epEmergencyContact')}:</strong><p>${plan.contact || ''}</p></div>
-                        <div class="col-span-2"><strong>${T('epConditions')}:</strong><p class="whitespace-pre-wrap">${plan.conditions || ''}</p></div>
-                        <div class="col-span-2"><strong>${T('epAllergies')}:</strong><p class="whitespace-pre-wrap">${plan.allergies || ''}</p></div>
-                        <div class="col-span-2"><strong>${T('epMedications')}:</strong><p class="whitespace-pre-wrap">${plan.meds || ''}</p></div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Select Patient Subject</label>
+                            <select id="shell-patient" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none cursor-pointer">
+                                ${patients.map(p => `<option value="${p.id}">${p.name} (${p.mrn})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Assessment Trigger Reason</label>
+                            <select id="shell-type" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none cursor-pointer">
+                                <option value="T0">T0 Intake (Baseline)</option>
+                                <option value="scheduled" selected>Scheduled Check-in</option>
+                                <option value="event_triggered">Event Triggered (Crisis/Fall)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Clinic Worker ID</label>
+                            <input id="shell-worker" type="text" value="OPD-PUNE-NURSE-04" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none">
+                        </div>
+                        
+                        <button onclick="startCATSession()" class="w-full py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold rounded-xl shadow-md transition-all duration-200 hover:scale-[1.01]">
+                            Launch Adaptive CAT
+                        </button>
                     </div>
                 </div>
             `;
-            const printWindow = window.open('', '_blank');
-            printWindow.document.write('<html><head><title>Print Emergency Plan</title><script src="https://cdn.tailwindcss.com"><\/script></head><body>');
-            printWindow.document.write(printContent);
-            printWindow.document.write('</body></html>');
-            printWindow.document.close();
-            printWindow.print();
-        }
-        
-        function shareReport() {
-            const db = getDb();
-            const dataToShare = { cga: db.cga, burdenScores: db.burdenScores };
-            const encodedData = btoa(JSON.stringify(dataToShare));
-            const url = `${window.location.origin}${window.location.pathname}#shared?data=${encodedData}`;
-
-            const modal = document.getElementById('emergency-plan-modal');
-            const content = document.getElementById('modal-content');
-            content.innerHTML = `
-                <h2 class="text-2xl font-bold mb-4">${T('shareTitle')}</h2>
-                <p class="text-sm text-slate-600 mb-4">${T('shareDesc')}</p>
-                <input id="share-url" type="text" readonly class="w-full p-2 border rounded-lg bg-slate-100" value="${url}">
-                <div class="mt-6 flex justify-end space-x-4">
-                    <button onclick="closeEmergencyPlanModal()" class="bg-slate-200 px-4 py-2 rounded-lg">${T('epClose')}</button>
-                    <button id="copy-btn" onclick="copyShareLink()" class="bg-blue-600 text-white px-4 py-2 rounded-lg">${T('shareCopy')}</button>
-                </div>
-            `;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
         }
 
-        function copyShareLink() {
-            const input = document.getElementById('share-url');
-            input.select();
-            document.execCommand('copy');
-            const btn = document.getElementById('copy-btn');
-            btn.textContent = T('shareCopied');
-            setTimeout(() => { btn.textContent = T('shareCopy'); }, 2000);
-        }
+        async function startCATSession() {
+            const patientId = document.getElementById("shell-patient").value;
+            const type = document.getElementById("shell-type").value;
+            const worker = document.getElementById("shell-worker").value;
+            
+            activePatientId = patientId;
+            catState.assessmentId = strId = "shell-" + Math.floor(Math.random() * 100000);
+            catState.domain = "physical";
+            catState.answers = {};
+            catState.history = [];
+            catState.status = "measuring";
 
-        function sharedReportPageHTML() {
-            return `<div id="shared-report-content" class="bg-white p-6 md:p-8 rounded-xl shadow-lg">Loading shared report...</div>`;
-        }
-        
-        function initSharedReportLogic() {
-            const container = document.getElementById('shared-report-content');
-            try {
-                const params = new URLSearchParams(window.location.hash.split('?')[1]);
-                const data = JSON.parse(atob(params.get('data')));
-                const cgaScore = calculateCgaScore(data.cga);
-                const needsLevel = getNeedsLevel(cgaScore);
-
-                container.innerHTML = `
-                    <div class="text-center"><h2 class="text-3xl font-bold">Shared Care Summary</h2></div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-                        <div class="p-6 rounded-lg text-center border bg-slate-50">
-                            <h3 class="text-lg font-semibold text-slate-700">${T('patientNeedsSummary')}</h3>
-                            <p class="text-6xl font-bold my-2 ${needsLevel.color}">${cgaScore}</p>
-                            <p class="font-semibold ${needsLevel.color}">${needsLevel.label}</p>
-                        </div>
-                        <div class="p-6 rounded-lg text-center border bg-slate-50">
-                            <h3 class="text-lg font-semibold text-slate-700">${T('caregiverStrainHistory')}</h3>
-                            ${data.burdenScores.length > 0 ? '<canvas id="shared-history-chart"></canvas>' : `<p class="text-sm text-slate-500 text-center py-8">No weekly check-ins yet.</p>`}
-                        </div>
-                    </div>
-                     <div class="text-center mt-12"><a href="${window.location.origin}${window.location.pathname}" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700">Go to App Homepage</a></div>
-                `;
-                if(data.burdenScores.length > 0) {
-                    renderHistoryChart('shared-history-chart', data.burdenScores, data.cga.dischargeDate);
+            // Sync with backend if online
+            if (apiOnline) {
+                try {
+                    const patient = MOCK_PATIENTS[patientId];
+                    // Create API shell
+                    const res = await fetch(`${API_URL}/assessments`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            patient_id: patientId,
+                            caregiver_id: "cg-mock-id",
+                            assessment_date: new Date().toISOString().split('T')[0],
+                            assessment_type: type,
+                            battery_tier: "full",
+                            created_by: worker
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        catState.assessmentId = data.id;
+                    }
+                } catch (e) {
+                    console.error("Shell creation failed", e);
                 }
-            } catch (e) {
-                container.innerHTML = `<p class="text-red-500 text-center">Error: Could not load shared report. The link may be invalid.</p>`;
-                console.error(e);
+            }
+
+            // Trigger first CAT step
+            await fetchCATStepSuggestion(null, null);
+            render();
+        }
+
+        async function fetchCATStepSuggestion(itemId, score) {
+            if (apiOnline) {
+                try {
+                    const res = await fetch(`${API_URL}/assessments/${catState.assessmentId}/cat-step`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            domain: catState.domain,
+                            item_id: itemId,
+                            response_score: score
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        catState.status = data.status;
+                        catState.currentItemId = data.next_item_id;
+                        catState.thetaDemand = data.theta_demand;
+                        catState.thetaCapacity = data.theta_capacity;
+                        catState.seGap = data.se_gap;
+                        catState.reducedPrecision = data.reduced_precision;
+                        return;
+                    }
+                } catch (e) {
+                    console.error("CAT step suggestion failed", e);
+                }
+            }
+
+            // OFFLINE-FIRST FALLBACK: Emulate EAP step suggested locally
+            if (itemId) {
+                catState.answers[itemId] = score;
+            }
+            
+            // Gather administered list
+            const admin = Object.keys(catState.answers);
+            const domainItems = LOCAL_CAT_PARAMS[catState.domain].items;
+            
+            // Filter by side balancing floor
+            const countD = admin.filter(id => domainItems[id].side === "demand").length;
+            const countC = admin.filter(id => domainItems[id].side === "capacity").length;
+            
+            let sideFilter = null;
+            if (countD < 3) sideFilter = "demand";
+            else if (countC < 3) sideFilter = "capacity";
+            
+            // Find next unadministered item matching filter
+            let nextItem = null;
+            for (const key of Object.keys(domainItems)) {
+                if (admin.includes(key)) continue;
+                if (sideFilter && domainItems[key].side !== sideFilter) continue;
+                nextItem = key;
+                break;
+            }
+            
+            const isComplete = (countD >= 3 && countC >= 3) || !nextItem;
+
+            if (isComplete) {
+                catState.status = "complete";
+                catState.currentItemId = null;
+                // mock final values
+                catState.thetaDemand = countD > 0 ? 0.82 : 0.0;
+                catState.thetaCapacity = countC > 0 ? -0.45 : 0.0;
+                catState.seGap = 0.42;
+                catState.reducedPrecision = true;
+            } else {
+                catState.status = "measuring";
+                catState.currentItemId = nextItem;
+                // mock standard error shrinks incrementally
+                catState.seGap = Math.max(0.45, 1.41 - (admin.length * 0.15));
             }
         }
-        
-        // --- INITIALIZE APP ---
+
+        async function submitCATStep(score) {
+            const item = catState.currentItemId;
+            await fetchCATStepSuggestion(item, score);
+            render();
+        }
+
+        function renderCATComplete() {
+            return `
+                <div class="max-w-md mx-auto glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                            <i data-feather="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold font-display">CAT Complete</h2>
+                        <p class="text-slate-500 text-xs">Domain assessment calculations complete.</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3 text-sm">
+                        <div class="flex justify-between font-semibold">
+                            <span>Estimated Patient Demand:</span>
+                            <span class="text-teal-600">${catState.thetaDemand} logits</span>
+                        </div>
+                        <div class="flex justify-between font-semibold">
+                            <span>Estimated Caregiver Capacity:</span>
+                            <span class="text-indigo-500">${catState.thetaCapacity} logits</span>
+                        </div>
+                        <div class="flex justify-between font-bold border-t border-slate-200/50 dark:border-slate-800/50 pt-2 text-slate-800 dark:text-white">
+                            <span>Logit Gap Location:</span>
+                            <span>${(catState.thetaDemand - catState.thetaCapacity).toFixed(3)} logits</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>Standard Error:</span>
+                            <span>${catState.seGap}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        ${catState.domain === "physical" ? `
+                            <button onclick="advanceCATDomain('medical')" class="flex-1 py-3 bg-teal-600 text-white font-bold rounded-xl shadow-md transition-colors hover:bg-teal-700">
+                                Proceed to Medical Domain
+                            </button>
+                        ` : catState.domain === "medical" ? `
+                            <button onclick="advanceCATDomain('safety')" class="flex-1 py-3 bg-teal-600 text-white font-bold rounded-xl shadow-md transition-colors hover:bg-teal-700">
+                                Proceed to Safety Domain
+                            </button>
+                        ` : `
+                            <button onclick="commitGapContract()" class="flex-1 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold rounded-xl shadow-md transition-all hover:scale-[1.01]">
+                                Review & Sign Off Contract
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function advanceCATDomain(nextDom) {
+            catState.domain = nextDom;
+            catState.status = "measuring";
+            await fetchCATStepSuggestion(null, null);
+            render();
+        }
+
+        function commitGapContract() {
+            // Commit locally & route to dashboard
+            const p = MOCK_PATIENTS[activePatientId];
+            p.trajectory.push({
+                date: new Date().toISOString().split('T')[0],
+                score: 5.5
+            });
+            p.overall_gap = 5.5;
+            p.zone = "amber";
+            p.overdue = false;
+            
+            // Log audit
+            auditLog.push({
+                timestamp: new Date().toISOString(),
+                role: currentRole,
+                action: `Clinician signed off assessment gaps contract for patient ${activePatientId}`
+            });
+
+            // Reset CAT state
+            catState = {
+                assessmentId: null,
+                domain: "physical",
+                currentItemId: null,
+                answers: {},
+                history: [],
+                status: "measuring",
+                thetaDemand: 0.0,
+                thetaCapacity: 0.0,
+                seGap: 1.414,
+                reducedPrecision: false
+            };
+
+            alert("Assessment contract signed off and stamped.");
+            window.location.hash = `dashboard?patientId=${activePatientId}`;
+        }
+
+        // ==========================================
+        // 7. SCREEN 4: Admin Config & Version Panel
+        // ==========================================
+
+        function renderAdminPanel() {
+            return `
+                <div class="space-y-8">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-display">Admin Config & Audit</h2>
+                        <p class="text-slate-500 text-sm mt-0.5">Read-only item bank explorer and system log.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Versions Card -->
+                        <div class="glass-panel p-5 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-4">
+                            <h3 class="text-lg font-bold font-display">Version Registry</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-450 font-medium">Scoring Engine Version:</span>
+                                    <span class="font-bold">${CONFIG_VERSIONS.engine_version}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-450 font-medium">Weights Config Version:</span>
+                                    <span class="font-bold">${CONFIG_VERSIONS.weights_version}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-450 font-medium">IRT Parameter Version:</span>
+                                    <span class="font-bold">${CONFIG_VERSIONS.calibration_version}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-450 font-medium">CAT Config Version:</span>
+                                    <span class="font-bold">${CONFIG_VERSIONS.cat_config_version}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Audit Log Card -->
+                        <div class="glass-panel p-5 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 md:col-span-2 space-y-4">
+                            <h3 class="text-lg font-bold font-display">System Audit Logs</h3>
+                            <div class="space-y-2 max-h-48 overflow-y-auto text-xs">
+                                ${auditLog.map(log => `
+                                    <div class="p-2.5 bg-slate-50 dark:bg-slate-900/35 rounded-xl border border-slate-100 dark:border-slate-850">
+                                        <div class="flex justify-between text-slate-400 font-bold">
+                                            <span>Role: ${log.role.toUpperCase()}</span>
+                                            <span>${new Date(log.timestamp).toLocaleTimeString()}</span>
+                                        </div>
+                                        <p class="text-slate-700 dark:text-slate-300 mt-1 font-medium">${log.action}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 8. SCREEN 5: Daily Caregiving Planner
+        // ==========================================
+
+        function renderPlanner() {
+            return `
+                <div class="max-w-lg mx-auto glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-6">
+                    <div class="text-center">
+                        <h2 class="text-2xl font-extrabold tracking-tight font-display">Daily Caregiving Planner</h2>
+                        <p class="text-slate-500 text-xs mt-1">Coordinate medication schedules and check completions.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="p-3 bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" checked class="w-4 h-4 rounded text-teal-600">
+                                <span class="text-sm font-semibold">Morning blood pressure & vitals logging</span>
+                            </div>
+                            <span class="text-[10px] text-teal-600 font-bold bg-teal-50 px-2 py-0.5 rounded-full">8:00 AM</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" class="w-4 h-4 rounded text-teal-600">
+                                <span class="text-sm font-semibold">Oral medication administration check</span>
+                            </div>
+                            <span class="text-[10px] text-teal-600 font-bold bg-teal-50 px-2 py-0.5 rounded-full">12:00 PM</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" class="w-4 h-4 rounded text-teal-600">
+                                <span class="text-sm font-semibold">Dialysis catheter dressing review</span>
+                            </div>
+                            <span class="text-[10px] text-teal-600 font-bold bg-teal-50 px-2 py-0.5 rounded-full">4:00 PM</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 9. SCREEN 6: Local Service Resources Directory
+        // ==========================================
+
+        function renderResources() {
+            return `
+                <div class="max-w-2xl mx-auto glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 space-y-6">
+                    <div class="text-center">
+                        <h2 class="text-2xl font-extrabold tracking-tight font-display">Indian Elder Care Directory</h2>
+                        <p class="text-slate-500 text-xs mt-1">Search respite services and counseling helplines in Pune.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                            <div>
+                                <h4 class="text-sm font-bold text-teal-600">Silver Linings Foundation Day Care</h4>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Kothrud, Pune</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-snug">Daycare center equipped for physical ADL and safety transfers supervision support.</p>
+                            </div>
+                            <a href="tel:9822123456" class="px-3.5 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700 transition-colors">Call</a>
+                        </div>
+
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                            <div>
+                                <h4 class="text-sm font-bold text-teal-600">Connecting NGO Helpline</h4>
+                                <p class="text-[10px] text-slate-400 mt-0.5">National Helpline (India)</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-snug">Emotional distress helplines specifically designed to mitigate caregiver burnout.</p>
+                            </div>
+                            <a href="tel:9922001122" class="px-3.5 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700 transition-colors">Call</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 10. Theme Control Actions
+        // ==========================================
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('careGaugeDark', isDark ? 'true' : 'false');
+        }
+
+        // --- APP LAUNCH CONFIGS ---
         window.addEventListener('hashchange', render);
         window.addEventListener('load', () => {
-            const userLang = navigator.language || navigator.userLanguage;
-            if (userLang.startsWith('hi')) currentLanguage = 'hi';
-            else if (userLang.startsWith('mr')) currentLanguage = 'mr';
-            else currentLanguage = 'en';
-            render();
+            // Load theme state
+            const localTheme = localStorage.getItem('careGaugeDark');
+            if (localTheme === 'true') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            // Sync API connection state and render view
+            checkApiOnline().then(() => {
+                render();
+            });
+            
+            // Poll for API connection periodically
+            setInterval(checkApiOnline, 10000);
         });
     </script>
 </body>

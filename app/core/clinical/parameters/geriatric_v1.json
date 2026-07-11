@@ -1,0 +1,177 @@
+{
+  "calibration_version": "1.3.0",
+  "cat_config_version": "1.0.0",
+  "weights_version": "in_geriatric_v2",
+  "engine_version": "1.3.0",
+  "domains": {
+    "physical": {
+      "weight": 0.15,
+      "items": {
+        "adl_feeding_demand": {
+          "side": "demand",
+          "difficulty": -1.5,
+          "thresholds": [0.0, -0.5, 0.5],
+          "anchor_pair_id": "adl_feeding"
+        },
+        "adl_feeding_capacity": {
+          "side": "capacity",
+          "difficulty": -1.5,
+          "thresholds": [0.0, -0.5, 0.5],
+          "anchor_pair_id": "adl_feeding"
+        },
+        "adl_dressing_demand": {
+          "side": "demand",
+          "difficulty": -0.8,
+          "thresholds": [0.0, -0.2, 0.2]
+        },
+        "adl_dressing_capacity": {
+          "side": "capacity",
+          "difficulty": -0.8,
+          "thresholds": [0.0, -0.2, 0.2]
+        },
+        "adl_bathing_demand": {
+          "side": "demand",
+          "difficulty": 0.0,
+          "thresholds": [0.0, -0.1, 0.1],
+          "anchor_pair_id": "adl_bathing"
+        },
+        "adl_bathing_capacity": {
+          "side": "capacity",
+          "difficulty": 0.0,
+          "thresholds": [0.0, -0.1, 0.1],
+          "anchor_pair_id": "adl_bathing"
+        },
+        "adl_toileting_demand": {
+          "side": "demand",
+          "difficulty": 0.5,
+          "thresholds": [0.0, 0.0, 0.5]
+        },
+        "adl_toileting_capacity": {
+          "side": "capacity",
+          "difficulty": 0.5,
+          "thresholds": [0.0, 0.0, 0.5]
+        },
+        "adl_transfer_demand": {
+          "side": "demand",
+          "difficulty": 1.2,
+          "thresholds": [0.0, 0.2, 0.8],
+          "anchor_pair_id": "adl_transfer"
+        },
+        "adl_transfer_capacity": {
+          "side": "capacity",
+          "difficulty": 1.2,
+          "thresholds": [0.0, 0.2, 0.8],
+          "anchor_pair_id": "adl_transfer"
+        },
+        "adl_mobilize_demand": {
+          "side": "demand",
+          "difficulty": 1.8,
+          "thresholds": [0.0, 0.5, 1.0]
+        },
+        "adl_mobilize_capacity": {
+          "side": "capacity",
+          "difficulty": 1.8,
+          "thresholds": [0.0, 0.5, 1.0]
+        }
+      }
+    },
+    "medical": {
+      "weight": 0.15,
+      "items": {
+        "med_oral_demand": {
+          "side": "demand",
+          "difficulty": -2.0,
+          "thresholds": [0.0, 0.0]
+        },
+        "med_oral_capacity": {
+          "side": "capacity",
+          "difficulty": -2.0,
+          "thresholds": [0.0, 0.0]
+        },
+        "med_vitals_demand": {
+          "side": "demand",
+          "difficulty": -1.0,
+          "thresholds": [0.0, -0.2, 0.2],
+          "anchor_pair_id": "med_vitals"
+        },
+        "med_vitals_capacity": {
+          "side": "capacity",
+          "difficulty": -1.0,
+          "thresholds": [0.0, -0.2, 0.2],
+          "anchor_pair_id": "med_vitals"
+        },
+        "med_wound_demand": {
+          "side": "demand",
+          "difficulty": 0.2,
+          "thresholds": [0.0, 0.0, 0.5]
+        },
+        "med_wound_capacity": {
+          "side": "capacity",
+          "difficulty": 0.2,
+          "thresholds": [0.0, 0.0, 0.5]
+        },
+        "med_injection_demand": {
+          "side": "demand",
+          "difficulty": 0.8,
+          "thresholds": [0.0, 0.1, 0.4],
+          "anchor_pair_id": "med_injection"
+        },
+        "med_injection_capacity": {
+          "side": "capacity",
+          "difficulty": 0.8,
+          "thresholds": [0.0, 0.1, 0.4],
+          "anchor_pair_id": "med_injection"
+        },
+        "med_pd_sterile_demand": {
+          "side": "demand",
+          "difficulty": 2.2,
+          "thresholds": [0.0, 0.5, 1.0],
+          "anchor_pair_id": "med_pd"
+        },
+        "med_pd_sterile_capacity": {
+          "side": "capacity",
+          "difficulty": 2.2,
+          "thresholds": [0.0, 0.5, 1.0],
+          "anchor_pair_id": "med_pd"
+        }
+      }
+    },
+    "safety": {
+      "weight": 0.25,
+      "items": {
+        "safe_hazard_demand": {
+          "side": "demand",
+          "difficulty": -1.2,
+          "thresholds": [0.0, 0.0]
+        },
+        "safe_hazard_capacity": {
+          "side": "capacity",
+          "difficulty": -1.2,
+          "thresholds": [0.0, 0.0]
+        },
+        "safe_supervision_demand": {
+          "side": "demand",
+          "difficulty": 0.4,
+          "thresholds": [0.0, -0.3, 0.3],
+          "anchor_pair_id": "safe_supervision"
+        },
+        "safe_supervision_capacity": {
+          "side": "capacity",
+          "difficulty": 0.4,
+          "thresholds": [0.0, -0.3, 0.3],
+          "anchor_pair_id": "safe_supervision"
+        },
+        "safe_emergency_demand": {
+          "side": "demand",
+          "difficulty": 1.5,
+          "thresholds": [0.0, 0.0, 0.6]
+        },
+        "safe_emergency_capacity": {
+          "side": "capacity",
+          "difficulty": 1.5,
+          "thresholds": [0.0, 0.0, 0.6]
+        }
+      }
+    }
+  }
+}
