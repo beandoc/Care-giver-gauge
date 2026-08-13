@@ -157,23 +157,52 @@ INSTRUMENTS = {
         "tier": "short",
         "normalization_method": "linear"
     },
-    "PHQ4": {
-        "name": "Patient Health Questionnaire (PHQ-4)",
-        "side": "supply",
-        "native_range": (0, 12),
-        "direction": "direct",
-        "domains": {},
-        "tier": "short",
-        "global_modifier": True,
-        "normalization_method": "piecewise_anchored",
-        "anchors": [(0, 0), (3, 30), (6, 60), (12, 100)]
-    },
     "IDS": {
         "name": "Identity Discrepancy Scale",
         "side": "supply",
         "native_range": (0, 100),
         "direction": "direct",
         "domains": {"psychosocial": 0.8, "cognitive_behavioral": 0.2},
+        "tier": "full",
+        "normalization_method": "linear"
+    },
+    "ZBI22": {
+        "name": "Zarit Burden Interview (22-item)",
+        "side": "supply",
+        "native_range": (0, 88),
+        "direction": "direct",
+        "domains": {"psychosocial": 1.0},
+        "tier": "full",
+        "normalization_method": "piecewise_anchored",
+        "anchors": [
+            (0, 0),
+            (21, 20),
+            (40, 50),
+            (60, 80),
+            (88, 100)
+        ]
+    },
+    "CSAQ": {
+        "name": "Caregiver Self-Assessment Questionnaire",
+        "side": "supply",
+        "native_range": (0, 18),
+        "direction": "direct",
+        "domains": {"psychosocial": 0.7, "physical": 0.3},
+        "tier": "full",
+        "normalization_method": "piecewise_anchored",
+        "anchors": [
+            (0, 0),
+            (5, 25),
+            (10, 60),
+            (18, 100)
+        ]
+    },
+    "KATZ": {
+        "name": "Katz Index of Independence in Activities of Daily Living",
+        "side": "demand",
+        "native_range": (0, 6),
+        "direction": "inverse",
+        "domains": {"physical": 0.8, "safety": 0.2},
         "tier": "full",
         "normalization_method": "linear"
     }

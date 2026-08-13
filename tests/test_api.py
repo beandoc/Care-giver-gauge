@@ -314,6 +314,76 @@ def test_caregroups_and_patient_classifications():
         assert posts[0]["content"] == "Schedule clinical check for next Tuesday."
         assert posts[0]["author_name"] == "Anjali Joshi"
 
+def test_api_new_instruments():
+    with TestClient(app) as client:
+        # 1. Create Patient
+        res = client.post("/patients", json={
+            "dob": "1948-05-15",
+            "sex": "M",
+            "external_mrn": "MRN-PUNE-NEW"
+        })
+        assert res.status_code == 201
+        patient_id = res.json()["id"]
+        
+        # 2. Create Caregiver
+        res = client.post(f"/patients/{patient_id}/caregivers", json={
+            "relationship": "son",
+            "is_primary": True
+        })
+        assert res.status_code == 201
+        caregiver_id = res.json()["id"]
+        
+        # 3. Create Assessment
+        res = client.post("/assessments", json={
+            "patient_id": patient_id,
+            "caregiver_id": caregiver_id,
+            "assessment_date": "2026-07-11",
+            "assessment_type": "T0",
+            "battery_tier": "full",
+            "created_by": caregiver_id
+        })
+        assert res.status_code == 201
+        assessment_id = res.json()["id"]
+        
+        # 4. Submit CTT Instrument scores for KATZ, ZBI22, CSAQ
+        res = client.post(f"/assessments/{assessment_id}/instruments", json={
+            "instrument_code": "KATZ",
+            "raw_items": {"q1_bathing": 1},
+            "raw_score": 3.0
+        })
+        assert res.status_code == 200
+        
+        res = client.post(f"/assessments/{assessment_id}/instruments", json={
+            "instrument_code": "ZBI22",
+            "raw_items": {"q1_strain": 3},
+            "raw_score": 44.0
+        })
+        assert res.status_code == 200
+
+        res = client.post(f"/assessments/{assessment_id}/instruments", json={
+            "instrument_code": "CSAQ",
+            "raw_items": {"q1_decision": 1},
+            "raw_score": 10.0
+        })
+        assert res.status_code == 200
+        
+        # 5. Compute Gaps
+        res = client.post(f"/assessments/{assessment_id}/compute")
+        assert res.status_code == 200
+        
+        data = res.json()
+        assert "overall_gap_index" in data
+        assert "zone" in data
+        assert "domains" in data
+        
+        physical_dom = next(d for d in data["domains"] if d["key"] == "physical")
+        psychosocial_dom = next(d for d in data["domains"] if d["key"] == "psychosocial")
+        
+        # Physical demand should be around 53.75 (3.0 raw score on KATZ = 50.0 normalized, frailty = 1.075, 50 * 1.075 = 53.75)
+        assert math.isclose(physical_dom["demand"], 53.75, abs_tol=0.1)
+        # Psychosocial capacity should be around 42.35
+        assert math.isclose(psychosocial_dom["capacity"], 42.35, abs_tol=0.1)
+
 
 
 
